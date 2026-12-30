@@ -14,7 +14,7 @@ const iphone = (info) => info.project.name === 'iphone'
 test('a full setup gives the right number', async ({ page }, info) => {
   await begin(page, iphone(info))
   await page.getByLabel('What should we call you?').fill('Ana')
-  await page.getByLabel('Name your owl').fill('Hoot')
+  await expect(page.getByRole('heading', { name: "Hello, I'm Diggy" })).toBeVisible()
   await next(page)
   await page.getByLabel('How much money do you have right now?').fill('12,000')
   await page.getByLabel('How much of that is savings').fill('3000')
@@ -83,7 +83,7 @@ for (const [answer, asked] of [['Yes, it is included', 0], ['No, not yet', 1]]) 
 test('iPhone suggests installing before any data is entered', async ({ page }, info) => {
   test.skip(!iphone(info), 'iPhone only')
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Add OWL to your Home Screen first' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Add Owllet to your Home Screen first' })).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveCount(0)
 })
 

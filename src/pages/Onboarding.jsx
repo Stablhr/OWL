@@ -4,7 +4,8 @@ import RestoreSheet from '../forms/RestoreSheet.jsx'
 import PayFields, { NO_PAY, readPay } from '../forms/PayFields.jsx'
 import { completeOnboarding } from '../data/onboarding.js'
 import { formatAmount } from '../money/amount.js'
-import Owl from '../owl/Owl.jsx'
+import { react } from '../owl/diggy.js'
+import PetDiggy from '../owl/PetDiggy.jsx'
 import InstallStep, { shouldSuggestInstall } from '../pwa/InstallStep.jsx'
 import Button from '../ui/Button.jsx'
 import { CURRENCIES } from '../ui/currencies.js'
@@ -16,7 +17,7 @@ import { useSubmit } from '../ui/useSubmit.js'
 import { useToday } from '../ui/useToday.js'
 
 const EMPTY = {
-  names: { nickname: '', owlName: '', currency: 'PHP' },
+  names: { nickname: '', currency: 'PHP' },
   money: { cash: '', savings: '' },
   pay: { ...NO_PAY, usualPay: '', includedToday: null },
 }
@@ -61,7 +62,7 @@ export default function Onboarding() {
       return {
         pay: readPay(pay, today).error,
         usualPay: readAmount(pay.usualPay, currency, { optional: true }).error,
-        included: isPayday && pay.includedToday === null && 'Choose one, so OWL counts this pay once.',
+        included: isPayday && pay.includedToday === null && 'Choose one, so Owllet counts this pay once.',
       }
     }
     return {}
@@ -78,12 +79,13 @@ export default function Onboarding() {
     submit(async () => {
       const amount = (text) => readAmount(text, currency, { optional: true, allowZero: true }).value
       await completeOnboarding({
-        nickname: names.nickname.trim(), owlName: names.owlName.trim(), currency,
+        nickname: names.nickname.trim(), currency,
         cash: amount(money.cash), savings: amount(money.savings), bills: bills.map(({ key, ...bill }) => bill),
         pay: pay.kind
           ? { schedule: readPay(pay, today).schedule, usualPay: amount(pay.usualPay), includedToday: isPayday && pay.includedToday }
           : null,
       })
+      react('party')
     })
 
   const title = (children) => (
@@ -94,7 +96,7 @@ export default function Onboarding() {
     <main className="mx-auto min-h-dvh max-w-lg bg-card pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:my-8 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl">
       <div className={`relative ${step ? 'h-32' : 'h-56'}`}>
         <JungleScene className="absolute inset-0 size-full" />
-        <Owl mood="thinking" size={step ? 84 : 140} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
+        <PetDiggy mood="thinking" size={step ? 84 : 140} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
       </div>
       <div className="space-y-5 p-5">
         {installing ? <InstallStep onSkip={() => setInstalling(false)} /> : (
@@ -104,10 +106,9 @@ export default function Onboarding() {
               <form onSubmit={next} noValidate className="space-y-4">
                 {name === 'names' && (
                   <>
-                    {title("Hello, I'm your owl")}
+                    {title("Hello, I'm Diggy")}
                     <p>I help you see what is safe to spend. Everything you enter stays on this device.</p>
                     <Field label="What should we call you?" hint="Optional" autoComplete="nickname" maxLength={40} value={names.nickname} onChange={(e) => set('names', { nickname: e.target.value })} />
-                    <Field label="Name your owl" hint="Optional" autoComplete="off" maxLength={40} value={names.owlName} onChange={(e) => set('names', { owlName: e.target.value })} />
                     <Field as="select" label="Currency" disabled={bills.length > 0} hint={bills.length > 0 ? 'Remove the bills you added to change this.' : undefined} value={currency} onChange={(e) => set('names', { currency: e.target.value })}>
                       {CURRENCIES.map((code) => <option key={code}>{code}</option>)}
                     </Field>
@@ -124,7 +125,7 @@ export default function Onboarding() {
                 {name === 'pay' && (
                   <>
                     {title("When does money come in?")}
-                    <p>Pay is only counted after you tell OWL it arrived.</p>
+                    <p>Pay is only counted after you tell Owllet it arrived.</p>
                     <PayFields value={pay} from={today} error={errors.pay} onChange={(changes) => set('pay', changes)} />
                     {pay.kind && <MoneyInput label="Usual amount" hint="Optional" currency={currency} value={pay.usualPay} error={errors.usualPay} onChange={(usualPay) => set('pay', { usualPay })} />}
                     {isPayday && (
@@ -147,7 +148,7 @@ export default function Onboarding() {
             {name === 'bills' && (
               <>
                 {title("Which bills are coming up?")}
-                <p>OWL keeps this money out of what is safe to spend.</p>
+                <p>Owllet keeps this money out of what is safe to spend.</p>
                 {bills.length > 0 && (
                   <ul className="divide-y divide-line">
                     {bills.map((bill) => (

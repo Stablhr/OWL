@@ -14,8 +14,8 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
         id: '/',
-        name: 'OWL',
-        short_name: 'OWL',
+        name: 'Owllet',
+        short_name: 'Owllet',
         description: 'A friendly savings and budgeting companion that works offline.',
         lang: 'en',
         start_url: '/',

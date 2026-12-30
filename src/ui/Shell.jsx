@@ -33,7 +33,7 @@ export default function Shell({ AddForm }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-10 flex items-center gap-1 border-t border-line bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:inset-y-0 md:right-auto md:w-60 md:flex-col md:items-stretch md:border-t-0 md:border-r md:p-4"
       >
-        <span aria-hidden className="hidden px-4 pb-4 font-display md:order-first text-3xl font-semibold md:block">OWL</span>
+        <span aria-hidden className="hidden px-4 pb-4 font-display md:order-first text-3xl font-semibold md:block">Owllet</span>
         {before.map(link)}
         <button
           type="button" onClick={() => setAdding(true)}
@@ -50,7 +50,7 @@ export default function Shell({ AddForm }) {
       >
         <NavLink
           to="/settings" aria-label="Settings"
-          className="absolute top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet aria-[current=page]:hidden md:top-8 md:right-7"
+          className="absolute z-2 top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet aria-[current=page]:hidden md:top-8 md:right-7"
         >
           <Settings aria-hidden />
         </NavLink>

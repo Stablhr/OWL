@@ -84,9 +84,9 @@ function Bill({ bill, dates, onPay, onEdit }) {
     if (isDoubleTap()) return
     try {
       await skipBill(bill.id, due)
-      showToast({ text: `Skipped ${bill.name} for ${day(due)}`, undo: () => unskipBill(bill.id, due) })
+      showToast({ text: `Skipped ${bill.name} for ${day(due)}`, act: 'pick', undo: () => unskipBill(bill.id, due) })
     } catch (e) {
-      showToast({ text: messageFor(e.code) })
+      showToast({ text: messageFor(e.code), act: 'oops' })
     }
   }
 
@@ -121,7 +121,7 @@ function Bills() {
   return (
     <>
       {upcoming.length ? add : (
-        <EmptyState title="No bills coming up" action={add}>Add rent, internet or a subscription, and OWL keeps that money out of what is safe to spend.</EmptyState>
+        <EmptyState title="No bills coming up" action={add}>Add rent, internet or a subscription, and Owllet keeps that money out of what is safe to spend.</EmptyState>
       )}
       {upcoming.map(({ bill, dates }) => (
         <Bill key={bill.id} bill={bill} dates={dates} onPay={(dueDate) => setSheet({ pay: bill, dueDate })} onEdit={() => setSheet({ edit: true, bill })} />

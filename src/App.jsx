@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { Component, useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import { keepStorage } from './data/storage.js'
+import { useDiggyWatching } from './owl/diggy.js'
 import Goals from './pages/Goals.jsx'
 import Home from './pages/Home.jsx'
 import Onboarding from './pages/Onboarding.jsx'
@@ -20,10 +21,10 @@ class ErrorScreen extends Component {
     if (!this.state.failed) return this.props.children
     return (
       <main className="mx-auto max-w-md space-y-4 p-6">
-        <h1 className="font-display text-3xl font-medium">OWL couldn't open</h1>
+        <h1 className="font-display text-3xl font-medium">Owllet couldn't open</h1>
         <p>
-          Your records have not been deleted. Close other OWL tabs, make sure you are not in private browsing, then
-          open OWL again.
+          Your records have not been deleted. Close other Owllet tabs, make sure you are not in private browsing, then
+          open Owllet again.
         </p>
         <Button onClick={() => location.reload()}>Open again</Button>
       </main>
@@ -49,6 +50,7 @@ const Onboarded = ({ yes }) => (yes ? <Outlet /> : <Navigate to="/welcome" repla
 
 function Pages() {
   const data = useOwlQuery()
+  useDiggyWatching()
   useTheme(data?.settings.theme)
   const onboarded = data?.settings.onboarded
   // Asked once there are records, however they got here, and again on later visits if the browser said no.

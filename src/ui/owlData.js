@@ -16,8 +16,6 @@ export const useOwlQuery = () =>
     return { transactions, goals, bills, budgets, paydays, settings }
   })
 
-export const useOwlName = () => useOwl().settings.owlName || 'OWL'
-
 export function useMoney() {
   const { currency } = useOwl().settings
   return (amount) => formatAmount(amount, currency)

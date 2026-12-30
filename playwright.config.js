@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  workers: 3, // more browsers at once run an 8 GB computer out of memory
+  workers: 3,
   timeout: 30_000,
   expect: { timeout: 10_000 },
   reporter: 'line',
@@ -11,6 +11,7 @@ export default defineConfig({
   webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: true },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
-    { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    // One at a time: when an 8 GB computer runs short of memory, these pages crash.
+    { name: 'iphone', workers: 1, use: { ...devices['iPhone 15'] } },
   ],
 })

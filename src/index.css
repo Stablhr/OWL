@@ -59,3 +59,44 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Diggy's moving parts turn around his neck, shoulders, eyes and feet. The moves are in src/owl/acts.js. */
+.diggy g {
+  transform-box: view-box;
+}
+.diggy-body {
+  transform-origin: 100px 214px;
+}
+.diggy-head {
+  transform-origin: 100px 80px;
+}
+.diggy-wing {
+  transform-origin: 56px 122px;
+}
+.diggy-eyes {
+  transform-origin: 100px 84px;
+}
+.diggy {
+  transform-origin: 50% 100%;
+  /* His wings and coins reach past his box, so they must not catch taps meant for something else. */
+  pointer-events: none;
+}
+.diggy-pupils {
+  transform: var(--gaze, translate(0, 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diggy:not([data-still], [data-act='asleep']) {
+    animation: diggy-breathe 3.6s ease-in-out infinite;
+  }
+  .diggy:not([data-still]) .diggy-wing {
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .diggy:not([data-still]) .diggy-pupils {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@keyframes diggy-breathe {
+  50% {
+    transform: scale(1.012, 0.982);
+  }
+}

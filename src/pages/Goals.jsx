@@ -5,6 +5,7 @@ import GoalMoveForm from '../forms/GoalMoveForm.jsx'
 import TransactionForm from '../forms/TransactionForm.jsx'
 import { requiredPace } from '../money/goals.js'
 import { goalBalance } from '../money/ledger.js'
+import { react } from '../owl/diggy.js'
 import Button from '../ui/Button.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 import { formatFullDay } from '../ui/format.js'
@@ -59,7 +60,7 @@ function Goal({ goal, onSheet }) {
         {balance > 0 && <Button look={done ? 'primary' : 'secondary'} onClick={() => onSheet({ buyFrom: goal })}>Use this money</Button>}
         {balance > 0 && <Button look="secondary" onClick={() => onSheet({ move: goal })}>Move back</Button>}
         {goal.status === 'active' && history.length > 0 && (done || (balance === 0 && history[0].type === 'goal_out')) && (
-          <Button look="secondary" onClick={() => saveGoal({ id: goal.id, status: 'completed' })}>Mark as completed</Button>
+          <Button look="secondary" onClick={() => saveGoal({ id: goal.id, status: 'completed' }).then(() => react('party'))}>Mark as completed</Button>
         )}
       </div>
       {history.length > 0 && (
@@ -93,7 +94,7 @@ export default function Goals() {
           </>
         ) : (
           <EmptyState title="Save for something" action={<Button onClick={() => setSheet({ create: true })}>New goal</Button>}>
-            Name it, then set money aside a little at a time. OWL keeps it out of what is safe to spend.
+            Name it, then set money aside a little at a time. Owllet keeps it out of what is safe to spend.
           </EmptyState>
         )}
       </div>

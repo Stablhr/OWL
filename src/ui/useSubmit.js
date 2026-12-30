@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { react } from '../owl/diggy.js'
 import { messageFor } from './messages.js'
 
 // Runs one save at a time, so a double tap cannot save twice.
@@ -18,6 +19,7 @@ export function useSubmit() {
     } catch (e) {
       if (!e.code || typeof e.code !== 'string') console.error(e)
       setError(messageFor(e.code))
+      react('oops')
       return false
     } finally {
       busy.current = false

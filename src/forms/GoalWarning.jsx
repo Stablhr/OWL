@@ -2,7 +2,7 @@ import { safeToSpend } from '../money/safeToSpend.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import { useToday } from '../ui/useToday.js'
 
-// Setting money aside may leave too little until payday. OWL says so but allows it.
+// Setting money aside may leave too little until payday. Owllet says so but allows it.
 export default function GoalWarning({ amount }) {
   const data = useOwl()
   const money = useMoney()

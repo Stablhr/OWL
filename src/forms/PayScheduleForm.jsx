@@ -36,7 +36,7 @@ export default function PayScheduleForm({ onClose }) {
     <Sheet title="Pay schedule" onClose={onClose}>
       <form onSubmit={save} noValidate className="space-y-4">
         <PayFields value={pay} from={from} onChange={setPay} />
-        <p className="text-sm text-quiet">This applies from your next payday. OWL stops asking about earlier paydays you haven't answered.</p>
+        <p className="text-sm text-quiet">This applies from your next payday. Owllet stops asking about earlier paydays you haven't answered.</p>
         {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
         <Button type="submit" className="w-full" disabled={saving}>Save</Button>
       </form>

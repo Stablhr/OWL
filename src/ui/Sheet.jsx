@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef } from 'react'
+import Owl from '../owl/Owl.jsx'
 import Button from './Button.jsx'
 
 export default function Sheet({ title, onClose, children }) {
@@ -25,8 +26,9 @@ export default function Sheet({ title, onClose, children }) {
       }}
       className="sheet mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink backdrop:bg-black/50 md:my-auto md:rounded-3xl"
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id={titleId} className="font-display text-2xl font-medium">{title}</h2>
+      <div className="mb-4 flex items-center gap-3">
+        <Owl size={40} className="shrink-0" />
+        <h2 id={titleId} className="min-w-0 flex-1 font-display text-2xl font-medium">{title}</h2>
         <Button look="quiet" className="-mr-2 px-2" aria-label="Close" onClick={onClose}><X aria-hidden /></Button>
       </div>
       {children}

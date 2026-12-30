@@ -30,7 +30,7 @@ export default function BalanceForm({ onClose }) {
       <form onSubmit={save} noValidate className="space-y-4">
         <p>
           Add up your cash, bank and e-wallet money, including savings.
-          {cash !== null && ` OWL currently shows ${money(cash)}.`}
+          {cash !== null && ` Owllet currently shows ${money(cash)}.`}
         </p>
         <MoneyInput
           label="How much money do you have right now?" currency={settings.currency} value={text} onChange={setText}

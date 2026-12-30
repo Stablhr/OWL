@@ -6,10 +6,10 @@ import { act, saveSettings } from './settings.js'
 import { addBalanceCheck } from './transactions.js'
 
 // Saves the whole setup at once, so closing the app halfway leaves a clean start.
-export const completeOnboarding = ({ nickname, owlName, currency, cash, savings, pay, bills }) =>
+export const completeOnboarding = ({ nickname, currency, cash, savings, pay, bills }) =>
   act(async () => {
     const today = localDate()
-    await saveSettings({ nickname, owlName, currency })
+    await saveSettings({ nickname, currency })
     if (cash !== null) await addBalanceCheck({ amount: cash })
     if (savings) {
       const goalId = await saveGoal({ name: 'My savings', category: 'emergency' })

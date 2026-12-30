@@ -5,6 +5,7 @@ import { db } from './db.js'
 import { getSettings, saveSettings } from './settings.js'
 
 const FORMAT_VERSION = 1
+const APP_ID = 'owl' // the app's first name, kept so older backups still open
 const NUDGE_DAYS = 14
 
 export async function createBackup() {
@@ -15,8 +16,8 @@ export async function createBackup() {
   const exportedAt = Date.now()
   tables.settings = [{ ...(await getSettings()), lastExportAt: exportedAt }]
   return {
-    filename: `owl-backup-${localDate()}.json`,
-    text: JSON.stringify({ app: 'owl', formatVersion: FORMAT_VERSION, exportedAt, tables }, null, 1),
+    filename: `owllet-backup-${localDate()}.json`,
+    text: JSON.stringify({ app: APP_ID, formatVersion: FORMAT_VERSION, exportedAt, tables }, null, 1),
   }
 }
 
@@ -94,7 +95,7 @@ function isValid(tables) {
       (s) =>
         s.id === 'app' && isCurrency(s.currency) && s.paySchedules.every(isSchedule) &&
         ['weekly', 'monthly'].includes(s.budgetPeriod) && isAmount(s.noticeAt) && orNull(isAmount)(s.usualPay) &&
-        [s.nickname, s.owlName, s.theme].every(isText) && s.onboarded === true &&
+        [s.nickname, s.theme].every(isText) && ['boolean', 'undefined'].includes(typeof s.diggyMoves) && s.onboarded === true &&
         [s.lastChangeAt, s.lastExportAt].every(orNull(isTime)) &&
         [s.firstUsedOn, s.paydaySnoozedOn, s.backupSnoozedUntil].every(orNull(isDate)),
     )
@@ -108,7 +109,7 @@ export function readBackup(text) {
   } catch {
     return { ok: false, reason: 'not_owl' }
   }
-  if (file?.app !== 'owl') return { ok: false, reason: 'not_owl' }
+  if (file?.app !== APP_ID) return { ok: false, reason: 'not_owl' }
   if (file.formatVersion > FORMAT_VERSION) return { ok: false, reason: 'newer_version' }
   try {
     if (file.formatVersion !== FORMAT_VERSION || !isTime(file.exportedAt) || !isValid(file.tables)) return { ok: false, reason: 'damaged' }

@@ -9,7 +9,7 @@ const choose = (page, contents) =>
 
 async function exported(page) {
   const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Export a backup').click()])
-  expect(download.suggestedFilename()).toBe('owl-backup-2027-01-06.json')
+  expect(download.suggestedFilename()).toBe('owllet-backup-2027-01-06.json')
   return readFileSync(await download.path(), 'utf8')
 }
 
@@ -42,14 +42,14 @@ test('restoring over records warns first, and a damaged file changes nothing', a
   const file = JSON.parse(await exported(page))
   await button(page, 'Restore a backup').click()
   await choose(page, 'hello')
-  await expect(page.getByText('This is not an OWL backup file.')).toBeVisible()
+  await expect(page.getByText('This is not an Owllet backup file.')).toBeVisible()
   await choose(page, JSON.stringify({ ...file, tables: { ...file.tables, goals: [] } }))
   await expect(page.getByText('This backup is damaged, so nothing was changed.')).toBeVisible()
   await expect(button(page, 'Restore this backup')).toHaveCount(0)
 
   file.tables.transactions[0].amount = file.tables.transactions[0].type === 'balance_check' ? 2200000 : 300000
   await choose(page, JSON.stringify(file))
-  await expect(page.getByText('It replaces everything in OWL now.')).toBeVisible()
+  await expect(page.getByText('It replaces everything in Owllet now.')).toBeVisible()
   await expect(button(page, 'Export what I have now')).toBeVisible()
   await button(page, 'Restore this backup').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -58,13 +58,13 @@ test('restoring over records warns first, and a damaged file changes nothing', a
 test('currency is locked with a reason', async ({ page }) => {
   await settings(page)
   await expect(page.getByLabel('Currency')).toBeDisabled()
-  await expect(page.getByText('OWL does not convert money')).toBeVisible()
+  await expect(page.getByText('Owllet does not convert money')).toBeVisible()
 })
 
 test('names are saved', async ({ page }) => {
   await settings(page)
   await page.getByLabel('Your name').fill('Carlo')
-  await button(page, 'Save names').click()
+  await button(page, 'Save name').click()
   await expect(page.getByRole('status')).toHaveText('Saved')
   await page.getByRole('link', { name: 'Home' }).click()
   await expect(page.getByRole('heading', { name: 'Good morning, Carlo' })).toBeVisible()
@@ -111,15 +111,16 @@ test('says whether the browser protects the records', async ({ page }) => {
 test('restoring refreshes the fields and asks the browser to keep the records', async ({ page }) => {
   await page.addInitScript(() => {
     window.asked = 0
-    if (!navigator.storage) return
-    navigator.storage.persisted = async () => false
-    navigator.storage.persist = async () => (window.asked++, false)
+    if (!window.StorageManager) return
+    // On the prototype: Safari can drop changes made to navigator.storage itself.
+    StorageManager.prototype.persisted = async () => false
+    StorageManager.prototype.persist = async () => (window.asked++, false)
   })
   await settings(page)
   await expect(page.getByLabel('Your name')).toHaveValue('Ana')
   const file = JSON.parse(await exported(page))
   Object.assign(file.tables.settings[0], { nickname: 'Ben', usualPay: 2000000 })
-  if (await page.evaluate(() => Boolean(navigator.storage))) expect(await page.evaluate(() => window.asked)).toBeGreaterThan(0)
+  if (await page.evaluate(() => Boolean(navigator.storage))) await expect.poll(() => page.evaluate(() => window.asked)).toBeGreaterThan(0)
   await button(page, 'Restore a backup').click()
   await choose(page, JSON.stringify(file))
   await button(page, 'Restore this backup').click()
@@ -133,7 +134,7 @@ test('a failed export says so inside the open form', async ({ page }) => {
   await page.evaluate(() => (URL.createObjectURL = () => { throw new Error('full') }))
   await page.evaluate(() => (navigator.canShare = () => false))
   await button(page, 'Export a backup first').click()
-  await expect(page.getByRole('dialog').getByText("OWL couldn't create the backup file.")).toBeVisible()
+  await expect(page.getByRole('dialog').getByText("Owllet couldn't create the backup file.")).toBeVisible()
 })
 
 test('closing the file picker keeps the restore form open', async ({ page }) => {

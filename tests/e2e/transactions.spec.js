@@ -76,7 +76,7 @@ test('a failed save keeps what was typed', async ({ page }) => {
     }
   })
   await save(page)
-  await expect(page.getByRole('alert')).toContainText("OWL couldn't save this")
+  await expect(page.getByRole('alert')).toContainText("Owllet couldn't save this")
   await expect(page.getByLabel('Amount', { exact: true })).toHaveValue('250')
   await expect(page.getByText('Saved')).toHaveCount(0)
 })

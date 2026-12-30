@@ -10,7 +10,7 @@ import { goalBalance, periodTotals } from '../money/ledger.js'
 import { safeToSpend, unpaidBills } from '../money/safeToSpend.js'
 import { unansweredPaydays } from '../money/schedule.js'
 import { moodFor } from '../owl/mood.js'
-import Owl from '../owl/Owl.jsx'
+import PetDiggy from '../owl/PetDiggy.jsx'
 import Button from '../ui/Button.jsx'
 import { formatDay, formatLongDay, labelOf } from '../ui/format.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
@@ -21,7 +21,6 @@ import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
 
 const PRIORITY = { high: 0, normal: 1, low: 2 }
-const JUST_SAVED = 8000
 
 const greeting = (hour) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening')
 
@@ -54,7 +53,6 @@ export default function Home() {
   const [payday] = unansweredPaydays(settings.paySchedules, new Set(paydays.map((p) => p.id)), today)
   const recent = transactions.toSorted(newestFirst).slice(0, 5)
   const mood = moodFor({
-    justSaved: Date.now() - (settings.lastChangeAt ?? 0) < JUST_SAVED,
     shortfall: result?.amount < 0,
     budgetLevel: budget?.level,
   })
@@ -68,7 +66,7 @@ export default function Home() {
           </h1>
           <p className="text-quiet">{formatLongDay(today)}</p>
         </div>
-        <Owl mood={mood} size={104} className="absolute right-12 -bottom-5 z-1" />
+        <PetDiggy mood={mood} size={104} className="absolute right-12 -bottom-5" />
       </header>
 
       <SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} />

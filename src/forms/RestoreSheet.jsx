@@ -45,7 +45,7 @@ export default function RestoreSheet({ onClose }) {
             </p>
             {hasRecords && (
               <>
-                <p className="font-semibold">It replaces everything in OWL now.</p>
+                <p className="font-semibold">It replaces everything in Owllet now.</p>
                 <ExportButton look="secondary" className="w-full">Export what I have now</ExportButton>
               </>
             )}

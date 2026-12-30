@@ -2,6 +2,8 @@
 
 Date: 2026-12-30. Status: waiting for the owner's approval.
 
+The app was renamed from OWL to **Owllet** on 2026-12-30. This document keeps the original name.
+
 Source: `OWL_Brandkit_and_Updated_Claude_Prompt.pdf` ("the brief"). Where this document and the brief differ, this document wins for Release 1. Items marked **(my call)** were not decided by the owner.
 
 ## Intent
