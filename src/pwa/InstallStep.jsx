@@ -3,10 +3,10 @@ import { isApple, isInstalled } from './device.js'
 
 export const shouldSuggestInstall = () => isApple() && !isInstalled()
 
-export default function InstallStep({ onSkip }) {
+export default function InstallStep({ heading, onSkip }) {
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <h1 className="font-display text-3xl font-medium">Add Owllet to your Home Screen first</h1>
+      <h1 ref={heading} tabIndex={-1} className="font-display text-3xl font-medium outline-none">Add Owllet to your Home Screen first</h1>
       <p>
         Your records stay on this phone. Safari can clear them if you don't open Owllet for about a week, and an installed
         app keeps its own separate records. So it is best to install before you enter anything.

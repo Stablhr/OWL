@@ -1,8 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { backupDue } from '../data/backup.js'
 import { saveSettings } from '../data/settings.js'
+import ForestScene from '../forest/ForestScene.jsx'
+import QuestCard from '../forest/QuestCard.jsx'
+import { linesFor } from '../forest/speech.js'
+import { byPriority } from '../forest/trees.js'
 import BalanceForm from '../forms/BalanceForm.jsx'
+import { PayBillSheet } from '../forms/BillSheets.jsx'
+import BudgetForm from '../forms/BudgetForm.jsx'
+import GoalForm from '../forms/GoalForm.jsx'
+import GoalMoveForm from '../forms/GoalMoveForm.jsx'
 import TransactionForm from '../forms/TransactionForm.jsx'
 import { budgetUsage, homeBudget } from '../money/budgets.js'
 import { addDays, periodRange } from '../money/dates.js'
@@ -10,19 +18,15 @@ import { goalBalance, periodTotals } from '../money/ledger.js'
 import { safeToSpend, unpaidBills } from '../money/safeToSpend.js'
 import { unansweredPaydays } from '../money/schedule.js'
 import { moodFor } from '../owl/mood.js'
-import PetDiggy from '../owl/PetDiggy.jsx'
 import Button from '../ui/Button.jsx'
-import { formatDay, formatLongDay, labelOf } from '../ui/format.js'
+import { formatDay, labelOf } from '../ui/format.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import PaydayPrompt from '../ui/PaydayPrompt.jsx'
 import Progress from '../ui/Progress.jsx'
 import SafeToSpend from '../ui/SafeToSpend.jsx'
+import { usePartOfDay } from '../ui/sky.js'
 import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
-
-const PRIORITY = { high: 0, normal: 1, low: 2 }
-
-const greeting = (hour) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening')
 
 const Line = ({ to, label, value, children }) => (
   <Link to={to} className="block min-h-14 px-4 py-3 active:bg-soft">
@@ -38,6 +42,8 @@ export default function Home() {
   const data = useOwl()
   const money = useMoney()
   const today = useToday()
+  const part = usePartOfDay()
+  const navigate = useNavigate()
   const [sheet, setSheet] = useState(null)
   const [received, setReceived] = useState(null)
   const { transactions, goals, bills, budgets, paydays, settings } = data
@@ -48,7 +54,7 @@ export default function Home() {
   const totals = periodTotals(transactions, range)
   const budget = homeBudget(budgetUsage(transactions, budgets, range, settings.noticeAt))
   const [nextBill] = unpaidBills(bills, transactions, addDays(today, 31))
-  const goal = goals.filter((g) => g.status === 'active').sort((a, b) => PRIORITY[a.priority] - PRIORITY[b.priority])[0]
+  const goal = goals.filter((g) => g.status === 'active').sort(byPriority)[0]
   const saved = goal && goalBalance(transactions, goal.id)
   const [payday] = unansweredPaydays(settings.paySchedules, new Set(paydays.map((p) => p.id)), today)
   const recent = transactions.toSorted(newestFirst).slice(0, 5)
@@ -57,19 +63,32 @@ export default function Home() {
     budgetLevel: budget?.level,
   })
 
+  // Each quest opens what completes it.
+  const start = ({ kind, id, dueDate }) => ({
+    record: () => setSheet({ add: true }),
+    payday: () => document.getElementById('payday').focus(),
+    bill: () => setSheet({ pay: bills.find((b) => b.id === id), dueDate }),
+    start: () => setSheet({ balance: true }),
+    check: () => setSheet({ balance: true }),
+    plant: () => setSheet({ plant: true }),
+    water: () => {
+      const goal = goals.find((g) => g.id === id && g.status === 'active')
+      if (goal) setSheet({ water: goal })
+      else navigate('/goals')
+    },
+    backup: () => navigate('/settings#backup'),
+    budget: () => setSheet({ budget: true }),
+  })[kind]()
+  const close = () => setSheet(null)
+
   return (
     <div className="space-y-4">
-      <header className="relative flex min-h-32 items-end pr-40 pb-4">
-        <div>
-          <h1 className="font-display text-3xl leading-tight font-medium">
-            {greeting(new Date().getHours())}{settings.nickname && `, ${settings.nickname}`}
-          </h1>
-          <p className="text-quiet">{formatLongDay(today)}</p>
-        </div>
-        <PetDiggy mood={mood} size={104} className="absolute right-12 -bottom-5" />
-      </header>
+      <ForestScene
+        greeting={`Good ${part}${settings.nickname && `, ${settings.nickname}`}`}
+        lines={linesFor(data, { ...data.forest, money })} mood={mood} onPlant={() => setSheet({ plant: true })}
+      />
 
-      <SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} />
+      <div className="relative -mt-8"><SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} /></div>
 
       {result?.cash < 0 && (
         <section className="space-y-2 rounded-2xl bg-card p-4">
@@ -90,6 +109,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <QuestCard quests={data.forest.quests} points={data.forest.points.today} today={today} onStart={start} />
 
       <section aria-label="Overview" className="divide-y divide-soft overflow-hidden rounded-2xl bg-card">
         <Line to="/transactions" label={`In ${periodName}`} value={money(totals.income)} />
@@ -137,8 +158,12 @@ export default function Home() {
         </section>
       )}
 
-      {sheet?.balance && <BalanceForm onClose={() => setSheet(null)} />}
-      {sheet?.tx && <TransactionForm tx={sheet.tx} onClose={() => setSheet(null)} />}
+      {sheet?.plant && <GoalForm onClose={close} />}
+      {sheet?.balance && <BalanceForm onClose={close} />}
+      {(sheet?.tx || sheet?.add) && <TransactionForm tx={sheet.tx} onClose={close} />}
+      {sheet?.pay && <PayBillSheet bill={sheet.pay} dueDate={sheet.dueDate} onClose={close} />}
+      {sheet?.water && <GoalMoveForm goal={sheet.water} adding onClose={close} />}
+      {sheet?.budget && <BudgetForm onClose={close} />}
     </div>
   )
 }

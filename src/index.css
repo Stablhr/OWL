@@ -11,6 +11,9 @@
   --action: #244e35;
   --on-action: #ffffff;
   --alert: #b52e4c;
+  --safe: #173b2a;
+  --saved: #47682f;
+  --mark: #d5e3b4;
 }
 
 [data-theme='dark'] {
@@ -24,6 +27,9 @@
   --action: #b7c94a;
   --on-action: #173b2a;
   --alert: #f2a0ae;
+  --safe: #21503a;
+  --saved: #c3d65a;
+  --mark: #3d6b4c;
 }
 
 @theme inline {
@@ -98,5 +104,173 @@
 @keyframes diggy-breathe {
   50% {
     transform: scale(1.012, 0.982);
+  }
+}
+
+/* The forest through the day. Set on the page, and on the small pictures in Settings. */
+[data-sky='morning'] {
+  --scene-sky: #bfe3dc;
+  --scene-glow: #dcf0dd;
+  --scene-sun: #fff4c2;
+  --scene-far: #a9d0ae;
+  --scene-hill: #9cc873;
+  --scene-ground: #6fa653;
+  --scene-path: #f0ddaa;
+  --scene-fern: #5c9a5e;
+  --scene-leaf: #4a8a58;
+  --scene-leaf-dark: #2f6b4a;
+  --scene-leaf-deep: #24563d;
+  --tree-dark: #4c7a35;
+  --tree-mid: #6e963d;
+  --tree-light: #a3bd4a;
+}
+[data-sky='afternoon'] {
+  --scene-sky: #f0b45c;
+  --scene-glow: #f6cb7c;
+  --scene-sun: #ffe9a8;
+  --scene-far: #d6b257;
+  --scene-hill: #a9a746;
+  --scene-ground: #6f8a3a;
+  --scene-path: #eccb85;
+  --scene-fern: #5f7f3a;
+  --scene-leaf: #4d7038;
+  --scene-leaf-dark: #355a34;
+  --scene-leaf-deep: #26472d;
+  --tree-dark: #4c7a35;
+  --tree-mid: #6e963d;
+  --tree-light: #a3bd4a;
+}
+[data-sky='evening'] {
+  --scene-sky: #1f3350;
+  --scene-glow: #2f4768;
+  --scene-sun: #8f9bc0;
+  --scene-far: #284a5c;
+  --scene-hill: #2f5c46;
+  --scene-ground: #214a35;
+  --scene-path: #8b7a5c;
+  --scene-fern: #285039;
+  --scene-leaf: #1f4634;
+  --scene-leaf-dark: #173728;
+  --scene-leaf-deep: #0e251b;
+  --tree-dark: #2f6140;
+  --tree-mid: #447a48;
+  --tree-light: #6a9a50;
+}
+
+/* A gradient instead of a blur or a shadow, so cheap phones can keep up. */
+.fireflies {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-sky='evening'] .fireflies {
+  display: block;
+}
+.firefly {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbd6 0 11%, #ffe066b3 16%, #ffe06640 38%, transparent 70%);
+}
+.fireflies[data-edges] .firefly {
+  width: 11px;
+  height: 11px;
+  opacity: 0.45;
+}
+
+/* A light edge around the dark outline, so it shows on every part of the drawing. */
+.forest :focus-visible {
+  outline-color: #173b2a;
+  box-shadow: 0 0 0 7px #fff8e4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forest:not([data-still]) .sway {
+    animation: sway 5s ease-in-out infinite alternate;
+    transform-box: view-box;
+    transform-origin: 50% 97%;
+  }
+  .forest a:nth-of-type(even) .sway {
+    animation-duration: 6.5s;
+  }
+  .forest:not([data-still]) .flutter {
+    animation: flutter 700ms ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .forest:not([data-still]) .firefly,
+  .fireflies[data-edges]:not([data-still]) .firefly {
+    animation:
+      firefly-glow 2.6s ease-in-out var(--start) infinite alternate,
+      firefly-drift 11s ease-in-out var(--start) infinite alternate;
+  }
+  .fireflies[data-edges]:not([data-still]) .firefly {
+    animation-name: firefly-dim, firefly-rise;
+  }
+}
+.forest[data-paused] * {
+  animation-play-state: paused !important;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes flutter {
+  to {
+    transform: scaleX(0.55);
+  }
+}
+/* The points that rise from Diggy. Seen only while they move, because the message says them too. */
+.points-rise {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: #e7a83e;
+  color: #173b2a;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .points-rise {
+    animation: points-rise 1.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@keyframes points-rise {
+  from { opacity: 0; transform: translate(-50%, 0.5rem) scale(0.9); }
+  20%, 70% { opacity: 1; }
+  to { opacity: 0; transform: translate(-50%, -2.25rem); }
+}
+@keyframes firefly-glow {
+  to {
+    opacity: 0.3;
+  }
+}
+@keyframes firefly-dim {
+  to {
+    opacity: 0.1;
+  }
+}
+@keyframes firefly-drift {
+  33% {
+    transform: translate(1.6rem, -1.1rem);
+  }
+  66% {
+    transform: translate(-0.8rem, -2rem);
+  }
+  to {
+    transform: translate(-1.8rem, 0.7rem);
+  }
+}
+/* Those at the edges only go up and down, so they never drift behind the text. */
+@keyframes firefly-rise {
+  to {
+    transform: translateY(-3rem);
   }
 }

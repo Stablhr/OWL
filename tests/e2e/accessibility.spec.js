@@ -18,7 +18,7 @@ function busy() {
 }
 
 const SCREENS = {
-  home: ['/'], payday: ['/', null, '2027-01-15T10:00:00+08:00'], list: ['/transactions', 'Filters'], goals: ['/goals'],
+  home: ['/'], payday: ['/', null, '2027-01-15'], forest: ['/forest'], calendar: ['/calendar'], list: ['/transactions', 'Filters'], goals: ['/goals'],
   budgets: ['/plan'], bills: ['/plan?tab=bills'], settings: ['/settings'],
   add: ['/', 'Add'], goalForm: ['/goals', 'New goal'], goalMove: ['/goals', 'Add money'], goalUse: ['/goals', 'Use this money'],
   budgetForm: ['/plan', 'Add a budget'], billForm: ['/plan?tab=bills', 'Edit'], billPay: ['/plan?tab=bills', 'Paid'],
@@ -31,30 +31,40 @@ async function scan(page) {
   expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target + ' ' + n.any[0]?.message).join(' | ')}`)).toEqual([])
 }
 
-for (const theme of ['light', 'dark']) {
-  for (const [name, [path, press, now]] of Object.entries(SCREENS)) {
-    test(`no accessibility errors: ${name}, ${theme}`, async ({ page }) => {
-      await open(page, { ...busy(), path, now, settings: { theme } })
+for (const [theme, hour] of [['light', '09'], ['light', '15'], ['dark', '10']])
+  for (const [name, [path, press, day = '2027-01-06']] of Object.entries(SCREENS))
+    test(`no accessibility errors: ${name}, ${theme} at ${hour}:00`, async ({ page }) => {
+      await open(page, { ...busy(), path, now: `${day}T${hour}:00:00+08:00`, settings: { theme } })
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       if (press) await button(page, press).click()
       await scan(page)
     })
-  }
+
+for (const theme of ['light', 'dark']) {
+  for (const [name, settings] of [['level up', { celebratedLevel: 1 }], ['first look', { forestIntroSeen: false }]])
+    test(`no accessibility errors: ${name}, ${theme}`, async ({ page }) => {
+      await open(page, { ...busy(), days: [{ id: '2027-01-05', points: 60, quests: null, nothingSpent: false }], settings: { theme, ...settings } })
+      await expect(button(page, 'Keep growing')).toBeVisible()
+      await scan(page)
+    })
   test(`no accessibility errors: onboarding, ${theme}`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: theme })
     await page.goto('/')
+    await expect(button(page, "Let's start")).toBeVisible()
+    await scan(page)
+    await button(page, "Let's start").click()
     if (info.project.name === 'iphone') {
       await scan(page)
       await button(page, 'Continue without installing').click()
     }
-    await expect(button(page, 'I have a backup file')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible()
     await scan(page)
   })
 }
 
 test('text at 200% does not push the page sideways', async ({ page }) => {
   await open(page, busy())
-  for (const path of ['/', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
+  for (const path of ['/', '/forest', '/calendar', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.addStyleTag({ content: 'html { font-size: 200% }' })

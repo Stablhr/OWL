@@ -1,10 +1,10 @@
 export const NOW = '2027-01-06T10:00:00+08:00' // a Wednesday
 
-const settings = {
+export const settings = {
   id: 'app', nickname: 'Ana', currency: 'PHP', usualPay: 1500000, theme: 'system',
   paySchedules: [{ kind: 'twice_monthly', anchor: '2027-01-15', days: [15, 30], until: null }],
   budgetPeriod: 'monthly', noticeAt: 80, paydaySnoozedOn: null, lastChangeAt: null, lastExportAt: null,
-  backupSnoozedUntil: null, firstUsedOn: '2027-01-01', onboarded: true, createdAt: 1, updatedAt: 1,
+  backupSnoozedUntil: null, firstUsedOn: '2027-01-01', onboarded: true, forestIntroSeen: true, createdAt: 1, updatedAt: 1,
 }
 const stamp = { createdAt: 1, updatedAt: 1 }
 let n = 0
@@ -26,6 +26,9 @@ export const example = () => ({
   }],
 })
 
+// Tests that are not about celebrations start past them.
+const alreadyCelebrated = ({ goals = [] }) => ({ celebratedLevel: 99, celebratedGoals: goals.map((goal) => goal.id) })
+
 // Fills the app's own database, then opens `path` with the clock at `now`.
 export async function open(page, { path = '/', now = NOW, settings: changes, ...tables } = {}) {
   await page.clock.install({ time: new Date(now) })
@@ -44,6 +47,6 @@ export async function open(page, { path = '/', now = NOW, settings: changes, ...
       done.onerror = () => reject(done.error)
     })
     db.close()
-  }, { ...tables, settings: [{ ...settings, ...changes }] })
+  }, { ...tables, settings: [{ ...settings, ...alreadyCelebrated(tables), ...changes }] })
   await page.goto(path)
 }

@@ -17,6 +17,10 @@ const DEFAULTS = {
   backupSnoozedUntil: null,
   firstUsedOn: null,
   onboarded: false,
+  setupDoneAt: null,
+  forestIntroSeen: false,
+  celebratedLevel: 1,
+  celebratedGoals: [],
 }
 
 export const getSettings = async () => ({ ...DEFAULTS, ...(await db.settings.get('app')) })

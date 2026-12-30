@@ -21,5 +21,5 @@ export const completeOnboarding = ({ nickname, currency, cash, savings, pay, bil
       await saveSettings({ usualPay: pay.usualPay })
     }
     for (const bill of bills) await saveBill(bill)
-    await saveSettings({ onboarded: true, firstUsedOn: today })
+    await saveSettings({ onboarded: true, theme: 'time', firstUsedOn: today, setupDoneAt: Date.now(), forestIntroSeen: true })
   })

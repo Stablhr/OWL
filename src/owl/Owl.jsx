@@ -54,15 +54,19 @@ const Tuft = () => (
 const mirror = 'matrix(-1 0 0 1 200 0)'
 
 // Diggy. `mood` is his face between reactions; `greets` makes him wave when he appears.
-export default function Owl({ mood = 'resting', size = 120, className = '', greets = true }) {
+export default function Owl({ mood = 'resting', greets = true, ...props }) {
   const still = !useOwl().settings.diggyMoves
   const { svg, act } = useActor({ still, greets })
-  const face = ACTS[act]?.face ?? mood
+  return <OwlPicture {...props} ref={svg} face={ACTS[act]?.face ?? mood} data-act={act ?? 'idle'} data-still={still || undefined} />
+}
+
+// Only the drawing, for pictures of him that do not react.
+export function OwlPicture({ face = 'resting', size = 120, className = '', ...props }) {
   const raised = face === 'happy'
 
   return (
-    <svg ref={svg} aria-hidden overflow="visible" viewBox="0 0 200 224" width={size} height={size * 1.12}
-      className={`diggy ${className}`} data-still={still || undefined} data-mood={face} data-act={act ?? 'idle'}>
+    <svg {...props} aria-hidden overflow="visible" viewBox="0 0 200 224" width={size} height={size * 1.12}
+      className={`diggy ${className}`} data-mood={face}>
       <g data-part="body" className="diggy-body">
         <g stroke="#b5652a" strokeWidth="7" strokeLinecap="round" fill="none">
           <path d="M82 200 v12 M82 212 l-11 6 M82 212 v8 M82 212 l11 6" />

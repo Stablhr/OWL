@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { saveGoal } from '../data/goals.js'
+import Tree from '../forest/Tree.jsx'
+import { byPriority, treeFor } from '../forest/trees.js'
 import GoalForm from '../forms/GoalForm.jsx'
 import GoalMoveForm from '../forms/GoalMoveForm.jsx'
 import TransactionForm from '../forms/TransactionForm.jsx'
@@ -12,11 +15,11 @@ import { formatFullDay } from '../ui/format.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import Page from '../ui/Page.jsx'
 import Progress from '../ui/Progress.jsx'
+import { PLAN } from '../ui/Tabs.jsx'
 import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
 
 const ORDER = { active: 0, archived: 0, paused: 1, completed: 2 }
-const PRIORITY = { high: 0, normal: 1, low: 2 }
 
 function Pace({ goal, balance, today }) {
   const money = useMoney()
@@ -38,16 +41,17 @@ function Goal({ goal, onSheet }) {
   const { transactions } = useOwl()
   const money = useMoney()
   const today = useToday()
-  const balance = goalBalance(transactions, goal.id)
+  const tree = treeFor(goal, transactions)
+  const { balance, percent } = tree
   const history = transactions.filter((tx) => tx.goalId === goal.id).sort(newestFirst)
-  const percent = goal.target ? Math.floor((balance * 100) / goal.target) : null
   const done = percent >= 100
 
   return (
-    <article aria-label={goal.name} className="space-y-3 rounded-2xl bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="min-w-0 pt-1.5 text-xl font-bold break-words">{goal.name}</h2>
-        <Button look="quiet" className="-mt-1 -mr-3" onClick={() => onSheet({ edit: goal })}>Edit</Button>
+    <article id={`goal-${goal.id}`} aria-label={goal.name} className="scroll-mt-4 space-y-3 rounded-2xl bg-card p-4">
+      <div className="flex items-center gap-3">
+        <Tree {...tree} size={52} className="shrink-0" />
+        <h2 className="min-w-0 flex-1 text-xl font-bold break-words">{goal.name}</h2>
+        <Button look="quiet" className="-mr-3" onClick={() => onSheet({ edit: goal })}>Edit</Button>
       </div>
       <div className="flex items-baseline justify-between gap-3">
         <span className="tabular font-semibold">{money(balance)}{goal.target && ` of ${money(goal.target)}`}</span>
@@ -78,14 +82,18 @@ function Goal({ goal, onSheet }) {
 export default function Goals() {
   const { goals, transactions } = useOwl()
   const [sheet, setSheet] = useState(null)
+  const { hash } = useLocation()
   const close = () => setSheet(null)
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
   // Archived goals stay hidden unless money came back to them.
   const shown = goals
     .filter((g) => g.status !== 'archived' || goalBalance(transactions, g.id) > 0)
-    .sort((a, b) => ORDER[a.status] - ORDER[b.status] || PRIORITY[a.priority] - PRIORITY[b.priority] || a.createdAt - b.createdAt)
+    .sort((a, b) => ORDER[a.status] - ORDER[b.status] || byPriority(a, b))
 
   return (
-    <Page title="Goals">
+    <Page title="Goals" tabs={PLAN} mood={shown.length ? undefined : 'thinking'}>
       <div className="space-y-4">
         {shown.length ? (
           <>

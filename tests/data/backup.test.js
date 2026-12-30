@@ -4,6 +4,7 @@ import {
 } from '../../src/data/backup.js'
 import { payBill, saveBill } from '../../src/data/bills.js'
 import { setBudget } from '../../src/data/budgets.js'
+import { loadAll, openDay } from '../../src/data/days.js'
 import { db } from '../../src/data/db.js'
 import { addToGoal, buyFromGoal, saveGoal } from '../../src/data/goals.js'
 import { confirmPayday } from '../../src/data/paydays.js'
@@ -50,7 +51,7 @@ test('refuses files that are not Owllet backups', () => {
 
 test('refuses a newer version', async () => {
   const file = JSON.parse((await createBackup()).text)
-  expect(readBackup(JSON.stringify({ ...file, formatVersion: 2 }))).toEqual({ ok: false, reason: 'newer_version' })
+  expect(readBackup(JSON.stringify({ ...file, formatVersion: 3 }))).toEqual({ ok: false, reason: 'newer_version' })
 })
 
 const find = (t, type) => t.transactions.find((tx) => tx.type === type)
@@ -88,8 +89,7 @@ test('a failed restore changes nothing', async () => {
   const before = await everything()
   const { data } = readBackup((await createBackup()).text)
   data.tables.goals = []
-  const last = db.tables.at(-1).name
-  data.tables[last] = [...data.tables[last], data.tables[last][0]] // the database refuses a repeated ID
+  data.tables[db.tables.at(-1).name] = [{ id: 'same' }, { id: 'same' }] // the database refuses a repeated ID
   await expect(restoreBackup(data)).rejects.toThrow('ConstraintError')
   expect(await everything()).toEqual(before)
 })
@@ -140,5 +140,47 @@ test('a backup from before Diggy could be kept still is restored', async () => {
   await restoreBackup(backup.data)
   expect((await getSettings()).diggyMoves).toBe(true)
   file.tables.settings[0].diggyMoves = 'fast'
+  expect(readBackup(JSON.stringify(file))).toEqual({ ok: false, reason: 'damaged' })
+})
+
+const NEXT_DAY = '2027-01-11'
+
+test('the forest survives a backup and restore', async () => {
+  await openDay(NEXT_DAY)
+  await saveSettings({ setupDoneAt: 5, forestIntroSeen: true, celebratedLevel: 3, celebratedGoals: ['g'] })
+  const { text } = await createBackup()
+  const before = { ...(await loadAll()), settings: null }
+  await resetAll()
+  await restoreBackup(readBackup(text).data)
+  expect({ ...(await loadAll()), settings: null }).toEqual(before)
+  expect(await getSettings()).toMatchObject({ setupDoneAt: 5, forestIntroSeen: true, celebratedLevel: 3, celebratedGoals: ['g'] })
+})
+
+test('a backup from before the forest restores, and its past days are worked out', async () => {
+  await saveSettings({ createdAt: 1 })
+  const file = JSON.parse((await createBackup()).text)
+  file.formatVersion = 1
+  delete file.tables.days
+  for (const name of ['setupDoneAt', 'forestIntroSeen', 'celebratedLevel', 'celebratedGoals']) delete file.tables.settings[0][name]
+  const backup = readBackup(JSON.stringify(file))
+  expect(backup.ok).toBe(true)
+  await restoreBackup(backup.data)
+  await openDay(NEXT_DAY)
+  expect((await db.days.get(TODAY)).points).toBe(50)
+  expect((await getSettings()).forestIntroSeen).toBe(false)
+})
+
+test.each([
+  ['points', 51], ['points', '10'], ['id', 'x'], ['nothingSpent', 1], ['quests', 'all'], ['quests', [{ kind: 'dance' }]],
+])('days with a bad %s are refused (%o)', async (name, value) => {
+  await openDay(NEXT_DAY)
+  const file = JSON.parse((await createBackup()).text)
+  file.tables.days[0][name] = value
+  expect(readBackup(JSON.stringify(file))).toEqual({ ok: false, reason: 'damaged' })
+})
+
+test.each([['setupDoneAt', 'x'], ['forestIntroSeen', 1], ['celebratedLevel', 0], ['celebratedGoals', 'g']])('a bad %s setting is refused', async (name, value) => {
+  const file = JSON.parse((await createBackup()).text)
+  file.tables.settings[0][name] = value
   expect(readBackup(JSON.stringify(file))).toEqual({ ok: false, reason: 'damaged' })
 })

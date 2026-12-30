@@ -79,7 +79,7 @@ test('month totals and the tightest budget', async ({ page }) => {
   data.transactions.push(tx('expense', 80000, { checkId: 'c1', category: 'food', description: 'Groceries' }))
   data.budgets = [{ id: 'food', limit: 100000, createdAt: 1, updatedAt: 1 }]
   await open(page, data)
-  await expect(page.getByText('₱200 left for Food this month')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Overview' }).getByText('₱200 left for Food this month')).toBeVisible()
   await expect(page.getByText('Groceries')).toBeVisible()
 })
 

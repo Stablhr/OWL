@@ -30,7 +30,7 @@ export default function PaydayPrompt({ payday, today, onReceived }) {
 
   return (
     <form onSubmit={yes} noValidate className="space-y-3 rounded-2xl border-2 border-gold bg-card p-4">
-      <h2 className="text-lg font-bold">Did your salary arrive?</h2>
+      <h2 id="payday" tabIndex={-1} className="scroll-mt-24 text-lg font-bold outline-none">Did your salary arrive?</h2>
       <p className="text-quiet">Your {formatDay(payday)} payday. Diggy counts it once you say it arrived.</p>
       <MoneyInput label="Amount received" currency={settings.currency} value={text} onChange={setText} error={error} />
       <IncludedToggle date={payday} value={included} onChange={setIncluded} sameDay />

@@ -31,7 +31,7 @@ const linkLook = 'inline-flex min-h-11 items-center rounded-xl border border-[#c
 
 export default function SafeToSpend({ result, onEnterBalance }) {
   const money = useMoney()
-  const panel = 'rounded-3xl bg-[#173b2a] p-5 text-[#f7f0d9] [&_:focus-visible]:outline-[#b7c94a]'
+  const panel = 'rounded-3xl bg-(--safe) p-5 text-[#f7f0d9] [&_:focus-visible]:outline-[#b7c94a]'
 
   if (!result) {
     return (
