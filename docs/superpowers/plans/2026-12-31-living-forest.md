@@ -1,5 +1,7 @@
 # Living Forest (part 1) Implementation Plan
 
+> Tasks 1 to 6 are built. Tasks 7 to 10 are replaced by `2026-12-31-forest-look-1.1.0.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Home becomes a forest that visibly grows from the person's real records, with points, levels and daily quests.

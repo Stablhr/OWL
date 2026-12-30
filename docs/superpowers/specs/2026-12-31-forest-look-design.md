@@ -1,6 +1,6 @@
 # New forest look: design
 
-Date: 2026-12-31. Status: waiting for the owner's approval. The drawings were approved on 2026-12-31.
+Date: 2026-12-31. Status: approved by the owner on 2026-12-31, drawings included.
 
 Builds on `2026-12-30-owl-release-1-design.md` and `2026-12-30-living-forest-design.md`. Where they differ, this one wins. Items marked **(my call)** were not decided by the owner.
 
