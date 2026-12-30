@@ -5,7 +5,7 @@ export const shouldSuggestInstall = () => isApple() && !isInstalled()
 
 export default function InstallStep({ onSkip }) {
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col gap-4">
       <h1 className="font-display text-3xl font-medium">Add Owllet to your Home Screen first</h1>
       <p>
         Your records stay on this phone. Safari can clear them if you don't open Owllet for about a week, and an installed
@@ -16,7 +16,7 @@ export default function InstallStep({ onSkip }) {
         <li>Choose Add to Home Screen.</li>
         <li>Open Owllet from your Home Screen.</li>
       </ol>
-      <Button look="secondary" className="w-full" onClick={onSkip}>Continue without installing</Button>
+      <Button look="secondary" className="mt-auto w-full" onClick={onSkip}>Continue without installing</Button>
     </div>
   )
 }

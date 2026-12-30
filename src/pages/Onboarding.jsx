@@ -93,17 +93,18 @@ export default function Onboarding() {
   )
 
   return (
-    <main className="mx-auto min-h-dvh max-w-lg bg-card pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:my-8 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl">
-      <div className={`relative ${step ? 'h-32' : 'h-56'}`}>
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col bg-card pb-[env(safe-area-inset-bottom)] sm:my-8 sm:min-h-[44rem] sm:overflow-hidden sm:rounded-3xl">
+      <div className="relative h-32 shrink-0">
         <JungleScene className="absolute inset-0 size-full" />
-        <PetDiggy mood="thinking" size={step ? 84 : 140} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
+        <PetDiggy mood="thinking" size={96} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
       </div>
-      <div className="space-y-5 p-5">
+      {/* Each step fills the same space, with its buttons at the bottom, so nothing jumps between steps. */}
+      <div className="flex flex-1 flex-col gap-5 p-5">
         {installing ? <InstallStep onSkip={() => setInstalling(false)} /> : (
           <>
             <p className="text-sm text-quiet">Step {step + 1} of {STEPS.length}</p>
             {name !== 'bills' && (
-              <form onSubmit={next} noValidate className="space-y-4">
+              <form onSubmit={next} noValidate className="flex flex-1 flex-col gap-4">
                 {name === 'names' && (
                   <>
                     {title("Hello, I'm Diggy")}
@@ -116,7 +117,7 @@ export default function Onboarding() {
                 )}
                 {name === 'money' && (
                   <>
-                    {title("What do you have today?")}
+                    {title("What do you have?")}
                     <p>Add up your cash, bank and e-wallet money, including savings.</p>
                     <MoneyInput label="How much money do you have right now?" currency={currency} value={money.cash} error={errors.cash} onChange={(cash) => set('money', { cash })} />
                     <MoneyInput label="How much of that is savings you want to keep apart?" hint="Optional. This becomes your first goal." currency={currency} value={money.savings} error={errors.savings} onChange={(savings) => set('money', { savings })} />
@@ -124,7 +125,7 @@ export default function Onboarding() {
                 )}
                 {name === 'pay' && (
                   <>
-                    {title("When does money come in?")}
+                    {title("When are you paid?")}
                     <p>Pay is only counted after you tell Owllet it arrived.</p>
                     <PayFields value={pay} from={today} error={errors.pay} onChange={(changes) => set('pay', changes)} />
                     {pay.kind && <MoneyInput label="Usual amount" hint="Optional" currency={currency} value={pay.usualPay} error={errors.usualPay} onChange={(usualPay) => set('pay', { usualPay })} />}
@@ -142,12 +143,12 @@ export default function Onboarding() {
                     )}
                   </>
                 )}
-                <Button type="submit" className="w-full">Continue</Button>
+                <Button type="submit" className="mt-auto w-full">Continue</Button>
               </form>
             )}
             {name === 'bills' && (
-              <>
-                {title("Which bills are coming up?")}
+              <div className="flex flex-1 flex-col gap-4">
+                {title("Any bills coming up?")}
                 <p>Owllet keeps this money out of what is safe to spend.</p>
                 {bills.length > 0 && (
                   <ul className="divide-y divide-line">
@@ -173,8 +174,8 @@ export default function Onboarding() {
                   </Button>
                 )}
                 {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
-                {!addingBill && <Button className="w-full" disabled={saving} onClick={finish}>Finish</Button>}
-              </>
+                {!addingBill && <Button className="mt-auto w-full" disabled={saving} onClick={finish}>Finish</Button>}
+              </div>
             )}
             <div className="flex justify-between">
               {step === 0 && <Button look="quiet" onClick={() => setRestoring(true)}>I have a backup file</Button>}
