@@ -1,0 +1,105 @@
+import { test, expect } from '@playwright/test'
+import { example, open } from './helpers.js'
+
+const safe = (page) => page.getByTestId('safe-to-spend')
+const home = (page) => page.getByRole('link', { name: 'Home' }).click()
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const laptop = (page) => page.getByRole('article', { name: 'Laptop' })
+const start = (page, data = example()) => open(page, { ...data, path: '/goals' })
+
+test('create a goal and set money aside', async ({ page }) => {
+  await start(page)
+  await button(page, 'New goal').click()
+  await page.getByLabel('What is it for?').fill('Trip to Siargao')
+  await page.getByLabel('How much do you need?').fill('5000')
+  await button(page, 'Save').click()
+  const trip = page.getByRole('article', { name: 'Trip to Siargao' })
+  await expect(trip).toContainText('₱0 of ₱5,000')
+  await trip.getByRole('button', { name: 'Add money' }).click()
+  await page.getByLabel('How much?').fill('500')
+  await button(page, 'Save').click()
+  await expect(page.getByText('You set aside ₱500 for Trip to Siargao')).toBeVisible()
+  await expect(trip).toContainText('₱500 of ₱5,000')
+  await expect(trip).toContainText('10%')
+  await home(page)
+  await expect(safe(page)).toHaveText('₱4,000')
+})
+
+test('warns when a goal would leave too little, but allows it', async ({ page }) => {
+  await start(page)
+  await laptop(page).getByRole('button', { name: 'Add money' }).click()
+  await page.getByLabel('How much?').fill('5000')
+  await expect(page.getByText('you would be ₱500 short until payday')).toBeVisible()
+  await button(page, 'Save').click()
+  await expect(laptop(page)).toContainText('₱8,000 of ₱10,000')
+  await laptop(page).getByRole('button', { name: 'Add money' }).click()
+  await page.getByLabel('How much?').fill('4001')
+  await button(page, 'Save').click()
+  await expect(page.getByText('You have ₱4,000 outside your goals.')).toBeVisible()
+})
+
+test('move money back', async ({ page }) => {
+  await start(page)
+  await laptop(page).getByRole('button', { name: 'Move back' }).click()
+  await page.getByLabel('How much?').fill('1000')
+  await button(page, 'Save').click()
+  await expect(laptop(page)).toContainText('₱2,000 of ₱10,000')
+  await home(page)
+  await expect(safe(page)).toHaveText('₱5,500')
+})
+
+test('using goal money is one purchase', async ({ page }) => {
+  await start(page)
+  await laptop(page).getByRole('button', { name: 'Use this money' }).click()
+  await page.getByLabel('Price').fill('3500')
+  await expect(page.getByLabel('How much comes from Laptop?')).toHaveValue('3000')
+  await page.getByRole('radio', { name: 'Shopping' }).check()
+  await button(page, 'Save').click()
+  await expect(laptop(page)).toContainText('₱0 of ₱10,000')
+  await home(page)
+  await expect(page.getByText('includes ₱3,000 from goals')).toBeVisible()
+  await expect(safe(page)).toHaveText('₱4,000')
+})
+
+test('a goal without a target has no percent', async ({ page }) => {
+  const data = example()
+  Object.assign(data.goals[0], { target: null, targetDate: null })
+  await start(page, data)
+  await expect(laptop(page)).toContainText('₱3,000')
+  await expect(laptop(page)).not.toContainText('%')
+})
+
+test('shows the pace, pauses it, and asks for a new date when late', async ({ page }) => {
+  const data = example()
+  data.goals[0].targetDate = '2027-02-05' // 30 days away, P7,000 to go
+  await start(page, data)
+  await expect(laptop(page)).toContainText('₱233.34 a day, ₱1,633.34 a week or ₱7,000 a month')
+  await laptop(page).getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel('Status').selectOption('paused')
+  await button(page, 'Save').click()
+  await expect(laptop(page)).toContainText('Paused')
+  await expect(laptop(page)).not.toContainText('a day')
+  await laptop(page).getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel('Status').selectOption('active')
+  await page.getByLabel('By when?').fill('2027-01-02')
+  await button(page, 'Save').click()
+  await expect(laptop(page)).toContainText('The date has passed. Choose a new one')
+})
+
+test('history, and archiving only when empty', async ({ page }) => {
+  await start(page)
+  await laptop(page).getByText('History').click()
+  await expect(laptop(page).getByRole('listitem')).toContainText(['Added to Laptop'])
+  await laptop(page).getByRole('button', { name: 'Edit' }).click()
+  await button(page, 'Archive').click()
+  await expect(page.getByRole('alert')).toContainText('Move the money out of this goal first.')
+})
+
+test('an unused goal can be deleted', async ({ page }) => {
+  const data = example()
+  data.transactions.pop()
+  await start(page, data)
+  await laptop(page).getByRole('button', { name: 'Edit' }).click()
+  await button(page, 'Delete').click()
+  await expect(page.getByText('Save for something')).toBeVisible()
+})

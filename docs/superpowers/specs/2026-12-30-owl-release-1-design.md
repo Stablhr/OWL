@@ -141,7 +141,7 @@ Stored in IndexedDB through Dexie. Every record has a stable ID, `createdAt` and
 
 - Fixed income categories: salary, freelance, business, allowance, side hustle, investments, other.
 - Fixed expense categories: food, transport, bills, shopping, entertainment, education, health, family, subscriptions, personal, other.
-- Currency defaults to PHP and locks after the first transaction, because OWL does not convert money. **(my call)**
+- Currency defaults to PHP and locks once any amount is saved, because OWL does not convert money. **(my call)**
 - Actions that write several records succeed or fail together.
 - "Saved" appears only after the write succeeds. If it fails, the form keeps what was typed and says so.
 - Delete shows an Undo message for a few seconds.
