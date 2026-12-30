@@ -32,3 +32,6 @@ export function periodTotals(txs, range) {
   }
   return totals
 }
+
+export const paidDueDates = (txs, billId) =>
+  new Set(txs.filter((tx) => tx.billId === billId).map((tx) => tx.billDueDate))
