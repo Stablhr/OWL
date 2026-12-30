@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { changeBillSchedule, payBill, saveBill, skipBill, stopBill } from '../../src/data/bills.js'
+import { changeBillSchedule, payBill, saveBill, skipBill, stopBill, unskipBill } from '../../src/data/bills.js'
 import { db } from '../../src/data/db.js'
 import { saveSettings } from '../../src/data/settings.js'
 import { addBalanceCheck, deleteTransaction, undoDelete } from '../../src/data/transactions.js'
@@ -84,4 +84,10 @@ test('a bill needs a name and a real first date', async () => {
   const bill = { name: ' ', amount: 100, category: 'bills', schedule: monthly('2027-01-05', 5) }
   await expect(saveBill(bill)).rejects.toThrow('needs_name')
   await expect(saveBill({ ...bill, name: 'Rent', schedule: monthly('', 5) })).rejects.toThrow('invalid_date')
+})
+
+test('a skipped date can be brought back', async () => {
+  await skipBill(id, '2027-01-05')
+  await unskipBill(id, '2027-01-05')
+  expect(await due('2027-01-31')).toEqual(['2027-01-05'])
 })

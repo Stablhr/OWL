@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import TransactionForm from '../forms/TransactionForm.jsx'
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../money/categories.js'
 import { addDays } from '../money/dates.js'
@@ -23,8 +24,9 @@ const CATEGORIES = [...new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES])]
 export default function Transactions() {
   const { transactions, goals } = useOwl()
   const today = useToday()
-  const [filters, setFilters] = useState(NONE)
-  const [showFilters, setShowFilters] = useState(false)
+  const [params] = useSearchParams() // a budget links here with its category and dates
+  const [filters, setFilters] = useState({ ...NONE, ...Object.fromEntries(params) })
+  const [showFilters, setShowFilters] = useState([...params].length > 0)
   const [limit, setLimit] = useState(PAGE)
   const [sheet, setSheet] = useState(null)
 

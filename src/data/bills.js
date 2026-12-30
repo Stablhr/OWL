@@ -50,3 +50,9 @@ export const changeBillSchedule = (id, schedule, today = localDate()) =>
     const lastSettled = [...paid, ...bill.skipped].sort().at(-1) ?? null
     await put({ ...bill, schedules: changeSchedule(bill.schedules, schedule, today, lastSettled) })
   })
+
+export const unskipBill = (id, dueDate) =>
+  act(async () => {
+    const bill = await findBill(id)
+    await put({ ...bill, skipped: bill.skipped.filter((d) => d !== dueDate) })
+  })
