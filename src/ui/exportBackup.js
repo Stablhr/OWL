@@ -19,6 +19,6 @@ export async function exportBackup() {
   } catch (e) {
     if (e.name === 'AbortError') return '' // the user closed the share sheet
     console.error(e)
-    return "OWL couldn't create the backup file. Your records are unchanged, so you can try again."
+    return "Owllet couldn't create the backup file. Your records are unchanged, so you can try again."
   }
 }

@@ -1,4 +1,4 @@
-# OWL
+# Owllet
 
 A savings and budgeting app that works offline and keeps every record on the person's own device. Its main number is **safe to spend**: cash, minus money set aside for goals, minus unpaid bills due before the next payday.
 

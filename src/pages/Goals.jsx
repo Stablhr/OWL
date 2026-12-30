@@ -93,7 +93,7 @@ export default function Goals() {
           </>
         ) : (
           <EmptyState title="Save for something" action={<Button onClick={() => setSheet({ create: true })}>New goal</Button>}>
-            Name it, then set money aside a little at a time. OWL keeps it out of what is safe to spend.
+            Name it, then set money aside a little at a time. Owllet keeps it out of what is safe to spend.
           </EmptyState>
         )}
       </div>

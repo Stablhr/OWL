@@ -83,7 +83,7 @@ for (const [answer, asked] of [['Yes, it is included', 0], ['No, not yet', 1]]) 
 test('iPhone suggests installing before any data is entered', async ({ page }, info) => {
   test.skip(!iphone(info), 'iPhone only')
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Add OWL to your Home Screen first' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Add Owllet to your Home Screen first' })).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveCount(0)
 })
 

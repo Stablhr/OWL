@@ -46,7 +46,7 @@ function BalanceDetails({ tx, onClose }) {
       <div className="space-y-4">
         <p>You had {money(tx.amount)} on {formatFullDay(tx.date)}.</p>
         {tx.previousCash !== null && difference !== 0 && (
-          <p>That was {money(Math.abs(difference))} {difference > 0 ? 'more' : 'less'} than OWL showed.</p>
+          <p>That was {money(Math.abs(difference))} {difference > 0 ? 'more' : 'less'} than Owllet showed.</p>
         )}
         <p className="text-quiet">Deleting it brings back the balance from before. Your other records stay.</p>
         {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
@@ -156,7 +156,7 @@ function RecordForm({ tx, buyFrom, onClose }) {
             {!isGoalMove && (
               <>
                 <IncludedToggle date={date} value={included ?? wasIncluded} onChange={setIncluded} />
-                {payday && <Toggle label={`This is my ${formatDay(payday)} pay`} hint="OWL won't ask about that payday again." checked={isPayday} onChange={setIsPayday} />}
+                {payday && <Toggle label={`This is my ${formatDay(payday)} pay`} hint="Owllet won't ask about that payday again." checked={isPayday} onChange={setIsPayday} />}
                 <details open={Boolean(tx)}>
                   <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline decoration-line underline-offset-4">More details</summary>
                   <div className="space-y-4 pb-2">

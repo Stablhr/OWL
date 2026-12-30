@@ -34,6 +34,6 @@ test('works offline after the first visit, and nothing leaves the app', async ({
 test('can be installed', async ({ page, request }) => {
   await page.goto('/')
   const manifest = await (await request.get(await page.locator('link[rel=manifest]').getAttribute('href'))).json()
-  expect(manifest).toMatchObject({ name: 'OWL', display: 'standalone', start_url: '/', theme_color: '#244E35', background_color: '#F7F0D9' })
+  expect(manifest).toMatchObject({ name: 'Owllet', display: 'standalone', start_url: '/', theme_color: '#244E35', background_color: '#F7F0D9' })
   for (const { src } of manifest.icons) expect((await request.get(src)).ok()).toBe(true)
 })

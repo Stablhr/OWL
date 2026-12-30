@@ -32,7 +32,7 @@ beforeEach(async () => {
 test('backup then restore returns identical tables', async () => {
   const before = await everything()
   const { filename, text } = await createBackup()
-  expect(filename).toBe('owl-backup-2027-01-10.json')
+  expect(filename).toBe('owllet-backup-2027-01-10.json')
   before.settings[0].lastExportAt = Date.now() // so a restore does not ask for a backup at once
   await resetAll()
   expect(Object.values(await everything()).flat()).toEqual([])
@@ -42,7 +42,7 @@ test('backup then restore returns identical tables', async () => {
   expect(await everything()).toEqual(before)
 })
 
-test('refuses files that are not OWL backups', () => {
+test('refuses files that are not Owllet backups', () => {
   for (const text of ['', 'hello', 'null', '[]', '{"app":"other"}']) {
     expect(readBackup(text)).toEqual({ ok: false, reason: 'not_owl' })
   }

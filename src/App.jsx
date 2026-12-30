@@ -20,10 +20,10 @@ class ErrorScreen extends Component {
     if (!this.state.failed) return this.props.children
     return (
       <main className="mx-auto max-w-md space-y-4 p-6">
-        <h1 className="font-display text-3xl font-medium">OWL couldn't open</h1>
+        <h1 className="font-display text-3xl font-medium">Owllet couldn't open</h1>
         <p>
-          Your records have not been deleted. Close other OWL tabs, make sure you are not in private browsing, then
-          open OWL again.
+          Your records have not been deleted. Close other Owllet tabs, make sure you are not in private browsing, then
+          open Owllet again.
         </p>
         <Button onClick={() => location.reload()}>Open again</Button>
       </main>

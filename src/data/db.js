@@ -1,5 +1,6 @@
 import Dexie from 'dexie'
 
+// Still 'owl', the app's first name: a new name here would open an empty database.
 export const db = new Dexie('owl')
 
 db.version(1).stores({

@@ -138,7 +138,7 @@ export default function Settings() {
     <Page title="Settings">
       <div className="space-y-4">
         <Section title="Balance">
-          <p>{cash === null ? "You haven't entered how much you have yet." : `OWL shows ${money(cash)}, including savings.`}</p>
+          <p>{cash === null ? "You haven't entered how much you have yet." : `Owllet shows ${money(cash)}, including savings.`}</p>
           <Button look="secondary" onClick={() => setSheet('balance')}>{cash === null ? 'Enter my balance' : 'Correct my balance'}</Button>
         </Section>
 

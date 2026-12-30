@@ -61,7 +61,7 @@ export default function Onboarding() {
       return {
         pay: readPay(pay, today).error,
         usualPay: readAmount(pay.usualPay, currency, { optional: true }).error,
-        included: isPayday && pay.includedToday === null && 'Choose one, so OWL counts this pay once.',
+        included: isPayday && pay.includedToday === null && 'Choose one, so Owllet counts this pay once.',
       }
     }
     return {}
@@ -124,7 +124,7 @@ export default function Onboarding() {
                 {name === 'pay' && (
                   <>
                     {title("When does money come in?")}
-                    <p>Pay is only counted after you tell OWL it arrived.</p>
+                    <p>Pay is only counted after you tell Owllet it arrived.</p>
                     <PayFields value={pay} from={today} error={errors.pay} onChange={(changes) => set('pay', changes)} />
                     {pay.kind && <MoneyInput label="Usual amount" hint="Optional" currency={currency} value={pay.usualPay} error={errors.usualPay} onChange={(usualPay) => set('pay', { usualPay })} />}
                     {isPayday && (
@@ -147,7 +147,7 @@ export default function Onboarding() {
             {name === 'bills' && (
               <>
                 {title("Which bills are coming up?")}
-                <p>OWL keeps this money out of what is safe to spend.</p>
+                <p>Owllet keeps this money out of what is safe to spend.</p>
                 {bills.length > 0 && (
                   <ul className="divide-y divide-line">
                     {bills.map((bill) => (

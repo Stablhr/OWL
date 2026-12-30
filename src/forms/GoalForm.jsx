@@ -48,7 +48,7 @@ export default function GoalForm({ goal, onClose }) {
       <form onSubmit={save} noValidate className="space-y-4">
         <Field label="What is it for?" maxLength={60} value={form.name} error={errors.name} onChange={set('name')} />
         <MoneyInput label="How much do you need?" hint="Optional" currency={currency} value={form.target} error={errors.target} onChange={set('target')} />
-        <Field type="date" label="By when?" hint="Optional. OWL works out how much to set aside." value={form.targetDate} onChange={set('targetDate')} />
+        <Field type="date" label="By when?" hint="Optional. Owllet works out how much to set aside." value={form.targetDate} onChange={set('targetDate')} />
         <div className="grid grid-cols-2 gap-3">
           <Field as="select" label="Priority" value={form.priority} onChange={set('priority')}>{options(PRIORITIES)}</Field>
           <Field as="select" label="Category" value={form.category} onChange={set('category')}>
