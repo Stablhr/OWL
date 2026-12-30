@@ -9,6 +9,7 @@ import Sheet from '../ui/Sheet.jsx'
 import { showToast } from '../ui/Toast.jsx'
 import { useSubmit } from '../ui/useSubmit.js'
 import { useToday } from '../ui/useToday.js'
+import GoalWarning from './GoalWarning.jsx'
 
 export default function GoalMoveForm({ goal, adding, onClose }) {
   const data = useOwl()
@@ -22,7 +23,6 @@ export default function GoalMoveForm({ goal, adding, onClose }) {
   const safe = safeToSpend({ ...data, today })
   const limit = adding ? safe && Math.max(0, safe.cash - safe.setAside) : goalBalance(data.transactions, goal.id)
   const amount = readAmount(text, currency)
-  const left = adding && safe && amount.value <= limit ? safe.amount - amount.value : 0
 
   async function save(e) {
     e.preventDefault()
@@ -45,7 +45,7 @@ export default function GoalMoveForm({ goal, adding, onClose }) {
       <form onSubmit={save} noValidate className="space-y-4">
         <p>{adding ? `The money stays in your account. ${owl} only stops counting it as safe to spend.` : `This goal holds ${money(limit)}.`}</p>
         <MoneyInput label="How much?" currency={currency} value={text} error={error} onChange={setText} data-autofocus />
-        {left < 0 && <p role="status" className="font-semibold">You can do this, but you would be {money(-left)} short {safe.basis === 'payday' ? 'until payday' : 'for the next 30 days'}.</p>}
+        {adding && <GoalWarning amount={amount.value} />}
         <Button type="submit" className="w-full" disabled={saving}>Save</Button>
       </form>
     </Sheet>

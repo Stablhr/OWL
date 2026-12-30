@@ -3,7 +3,6 @@ import BillForm from '../forms/BillForm.jsx'
 import RestoreSheet from '../forms/RestoreSheet.jsx'
 import PayFields, { NO_PAY, readPay } from '../forms/PayFields.jsx'
 import { completeOnboarding } from '../data/onboarding.js'
-import { keepStorage } from '../data/storage.js'
 import { formatAmount } from '../money/amount.js'
 import Owl from '../owl/Owl.jsx'
 import InstallStep, { shouldSuggestInstall } from '../pwa/InstallStep.jsx'
@@ -85,7 +84,6 @@ export default function Onboarding() {
           ? { schedule: readPay(pay, today).schedule, usualPay: amount(pay.usualPay), includedToday: isPayday && pay.includedToday }
           : null,
       })
-      keepStorage()
     })
 
   const title = (children) => (
@@ -110,7 +108,7 @@ export default function Onboarding() {
                     <p>I help you see what is safe to spend. Everything you enter stays on this device.</p>
                     <Field label="What should we call you?" hint="Optional" autoComplete="nickname" maxLength={40} value={names.nickname} onChange={(e) => set('names', { nickname: e.target.value })} />
                     <Field label="Name your owl" hint="Optional" autoComplete="off" maxLength={40} value={names.owlName} onChange={(e) => set('names', { owlName: e.target.value })} />
-                    <Field as="select" label="Currency" value={currency} onChange={(e) => set('names', { currency: e.target.value })}>
+                    <Field as="select" label="Currency" disabled={bills.length > 0} hint={bills.length > 0 ? 'Remove the bills you added to change this.' : undefined} value={currency} onChange={(e) => set('names', { currency: e.target.value })}>
                       {CURRENCIES.map((code) => <option key={code}>{code}</option>)}
                     </Field>
                   </>

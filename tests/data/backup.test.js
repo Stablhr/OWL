@@ -15,7 +15,7 @@ const everything = async () =>
   Object.fromEntries(await Promise.all(db.tables.map(async (t) => [t.name, await t.toArray()])))
 
 beforeEach(async () => {
-  await saveSettings({ nickname: 'Ana', paySchedules: [{ kind: 'twice_monthly', anchor: '2026-12-30', days: [15, 30], until: null }] })
+  await saveSettings({ onboarded: true, nickname: 'Ana', paySchedules: [{ kind: 'twice_monthly', anchor: '2026-12-30', days: [15, 30], until: null }] })
   await addTransaction({ type: 'expense', amount: 100, date: TODAY, category: 'food' })
   await addBalanceCheck({ amount: 1000000 })
   await confirmPayday({ paydayDate: '2026-12-30', amount: 500000, date: TODAY })
@@ -70,6 +70,12 @@ test.each([
   ['a broken schedule', (t) => (t.bills[0].schedules[0].days = [])],
   ['an unknown currency', (t) => (t.settings[0].currency = 'nope')],
   ['a zero budget', (t) => (t.budgets[0].limit = 0)],
+  ['a last export that is not a time', (t) => (t.settings[0].lastExportAt = 'yesterday')],
+  ['a last change that is not a time', (t) => (t.settings[0].lastChangeAt = 'today')],
+  ['a broken first day', (t) => (t.settings[0].firstUsedOn = 'soon')],
+  ['a broken payday reminder', (t) => (t.settings[0].paydaySnoozedOn = 5)],
+  ['a broken backup reminder', (t) => (t.settings[0].backupSnoozedUntil = 'x')],
+  ['unfinished setup', (t) => (t.settings[0].onboarded = false)],
   ['a null row', (t) => t.goals.push(null)],
 ])('refuses %s', async (_, damage) => {
   const file = JSON.parse((await createBackup()).text)
@@ -116,5 +122,11 @@ test('restoring replaces what was there', async () => {
 
 test('an unused app can be backed up and restored', async () => {
   await resetAll()
+  await saveSettings({ onboarded: true }) // backups are only offered after setup
   expect(readBackup((await createBackup()).text).ok).toBe(true)
+})
+
+test('refuses a file whose own date is broken', async () => {
+  const file = JSON.parse((await createBackup()).text)
+  expect(readBackup(JSON.stringify({ ...file, exportedAt: 'yesterday' }))).toEqual({ ok: false, reason: 'damaged' })
 })

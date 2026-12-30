@@ -30,6 +30,8 @@ const TYPES = ['balance_check', 'income', 'expense', 'refund', 'goal_in', 'goal_
 const DATED = ['once', 'weekly', 'biweekly', 'yearly']
 const MONTHLY = ['monthly', 'twice_monthly']
 
+const isTime = (n) => isAmount(n) && !Number.isNaN(new Date(n).getTime())
+
 const isSchedule = (s) =>
   s.kind === 'irregular' ||
   (isDate(s.anchor) &&
@@ -92,7 +94,9 @@ function isValid(tables) {
       (s) =>
         s.id === 'app' && isCurrency(s.currency) && s.paySchedules.every(isSchedule) &&
         ['weekly', 'monthly'].includes(s.budgetPeriod) && isAmount(s.noticeAt) && orNull(isAmount)(s.usualPay) &&
-        [s.nickname, s.owlName, s.theme].every(isText),
+        [s.nickname, s.owlName, s.theme].every(isText) && s.onboarded === true &&
+        [s.lastChangeAt, s.lastExportAt].every(orNull(isTime)) &&
+        [s.firstUsedOn, s.paydaySnoozedOn, s.backupSnoozedUntil].every(orNull(isDate)),
     )
   )
 }
@@ -107,7 +111,7 @@ export function readBackup(text) {
   if (file?.app !== 'owl') return { ok: false, reason: 'not_owl' }
   if (file.formatVersion > FORMAT_VERSION) return { ok: false, reason: 'newer_version' }
   try {
-    if (file.formatVersion !== FORMAT_VERSION || !isValid(file.tables)) return { ok: false, reason: 'damaged' }
+    if (file.formatVersion !== FORMAT_VERSION || !isTime(file.exportedAt) || !isValid(file.tables)) return { ok: false, reason: 'damaged' }
   } catch {
     // A row with missing parts makes a check above throw.
     return { ok: false, reason: 'damaged' }

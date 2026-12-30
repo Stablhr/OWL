@@ -19,6 +19,7 @@ export default function Sheet({ title, onClose, children }) {
     <dialog
       ref={ref} aria-labelledby={titleId}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return // closing a file picker inside the sheet
         e.preventDefault()
         onClose()
       }}

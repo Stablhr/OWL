@@ -153,3 +153,42 @@ test('Save is on screen without scrolling', async ({ page }) => {
   await add(page)
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeInViewport({ ratio: 1 })
 })
+
+test('a purchase deleted in another window is not saved again', async ({ page, context }) => {
+  const data = example()
+  data.transactions.push(
+    tx('expense', 200000, { checkId: 'c1', category: 'shopping', description: 'Mouse', pairId: 'p1' }),
+    tx('goal_out', 200000, { goalId: 'g1', pairId: 'p1' }),
+  )
+  await open(page, { ...data, path: '/transactions' })
+  await page.getByRole('button', { name: /Mouse/ }).click()
+  const other = await context.newPage()
+  await other.clock.install({ time: new Date('2027-01-06T10:00:00+08:00') })
+  await other.goto('/transactions')
+  await other.getByRole('button', { name: /Mouse/ }).click()
+  await other.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(other.getByRole('dialog')).toHaveCount(0)
+  await other.close()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('This was deleted somewhere else')
+})
+
+test('a goal transfer that leaves too little is warned about here too', async ({ page }) => {
+  await open(page, example())
+  await add(page)
+  await page.getByRole('radio', { name: 'Goal' }).check()
+  await page.getByLabel('Amount', { exact: true }).fill('5000')
+  await expect(page.getByText('you would be ₱500 short until payday')).toBeVisible()
+})
+
+test.describe('on a phone that writes cents after a comma', () => {
+  test.use({ locale: 'de-DE' })
+  test('12,50 is read as twelve and a half', async ({ page }) => {
+    await open(page, example())
+    await add(page)
+    await page.getByLabel('Amount', { exact: true }).fill('12,50')
+    await page.getByRole('radio', { name: 'Food' }).check()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(page.getByTestId('safe-to-spend')).toHaveText('₱4,487.50')
+  })
+})

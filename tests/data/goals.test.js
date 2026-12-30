@@ -129,3 +129,10 @@ test('a goal needs a name and nothing else', async () => {
   await expect(saveGoal({ name: ' ' })).rejects.toThrow('needs_name')
   await expect(saveGoal({ name: 'Trip', targetDate: 'soon' })).rejects.toThrow('invalid_date')
 })
+
+test('money cannot go to a goal deleted in another window', async () => {
+  await addBalanceCheck({ amount: 1000 })
+  await deleteGoal(goalId)
+  await expect(add(100)).rejects.toThrow('not_found')
+  expect(await reserved()).toBe(0)
+})

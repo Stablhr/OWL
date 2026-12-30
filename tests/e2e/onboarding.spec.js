@@ -86,3 +86,18 @@ test('iPhone suggests installing before any data is entered', async ({ page }, i
   await expect(page.getByRole('heading', { name: 'Add OWL to your Home Screen first' })).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveCount(0)
 })
+
+test('the currency is fixed once a bill is added', async ({ page }, info) => {
+  await page.goto('/')
+  if (info.project.name === 'iphone') await page.getByRole('button', { name: 'Continue without installing' }).click()
+  await expect(page.getByLabel('Currency')).toBeEnabled()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Skip this step' }).click()
+  await page.getByRole('button', { name: 'Add a bill' }).click()
+  await page.getByLabel('Bill name').fill('Water')
+  await page.getByLabel('Usual amount').fill('500')
+  await page.getByLabel('Next due date').fill('2030-01-12')
+  await page.getByRole('button', { name: 'Add this bill' }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page.getByLabel('Currency')).toBeDisabled()
+  await expect(page.getByText('Remove the bills you added to change this.')).toBeVisible()
+})

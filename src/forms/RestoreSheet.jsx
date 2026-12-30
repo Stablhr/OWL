@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { readBackup, restoreBackup } from '../data/backup.js'
 import { localDate } from '../money/dates.js'
 import Button from '../ui/Button.jsx'
-import { exportBackup } from '../ui/exportBackup.js'
+import ExportButton from '../ui/ExportButton.jsx'
 import Field from '../ui/Field.jsx'
 import { formatFullDay } from '../ui/format.js'
 import { messageFor } from '../ui/messages.js'
@@ -46,7 +46,7 @@ export default function RestoreSheet({ onClose }) {
             {hasRecords && (
               <>
                 <p className="font-semibold">It replaces everything in OWL now.</p>
-                <Button look="secondary" className="w-full" onClick={exportBackup}>Export what I have now</Button>
+                <ExportButton look="secondary" className="w-full">Export what I have now</ExportButton>
               </>
             )}
             <Button className="w-full" disabled={saving} onClick={restore}>Restore this backup</Button>

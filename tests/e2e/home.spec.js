@@ -95,3 +95,15 @@ test('the owl goes by the name it was given', async ({ page }) => {
   await open(page, { ...example(), now: PAYDAY })
   await expect(page.getByText('Hoot counts it once you say it arrived.')).toBeVisible()
 })
+
+for (const answer of ['Yes, it arrived', "Didn't happen"]) {
+  test(`a double tap answers one payday only: ${answer}`, async ({ page }) => {
+    await open(page, { ...example(), now: '2027-01-30T10:00:00+08:00' })
+    await expect(page.getByText('Your Jan 15 payday')).toBeVisible()
+    await page.getByRole('button', { name: answer }).click()
+    await expect(page.getByText('Your Jan 30 payday')).toBeVisible()
+    await page.getByRole('button', { name: answer }).click()
+    await page.waitForTimeout(300)
+    await expect(page.getByText('Your Jan 30 payday')).toBeVisible()
+  })
+}

@@ -17,6 +17,7 @@ import { showToast } from '../ui/Toast.jsx'
 import { newestFirst, titleOf } from '../ui/TransactionRow.jsx'
 import { useSubmit } from '../ui/useSubmit.js'
 import { useToday } from '../ui/useToday.js'
+import GoalWarning from './GoalWarning.jsx'
 import IncludedToggle, { mayBeIncluded } from './IncludedToggle.jsx'
 
 const METHODS = ['cash', 'e_wallet', 'card', 'bank_transfer', 'other']
@@ -138,6 +139,7 @@ function RecordForm({ tx, buyFrom, onClose }) {
         ) : (
           <>
             <MoneyInput label={goal ? 'Price' : 'Amount'} currency={currency} value={amount} error={errors.amount} onChange={setAmount} data-autofocus={tx ? undefined : true} />
+            {!tx && isGoalMove && <GoalWarning amount={readAmount(amount, currency).value} />}
             {goal && (
               <MoneyInput label={`How much comes from ${goal.name}?`} hint={`It holds ${money(inGoal)}. The rest comes from your other money.`} currency={currency} value={fromGoal} error={errors.fromGoal} onChange={setFromGoal} />
             )}
@@ -185,8 +187,9 @@ function RecordForm({ tx, buyFrom, onClose }) {
 
 export default function TransactionForm({ tx, ...props }) {
   const { transactions } = useOwl()
+  // Either half of a goal purchase opens the purchase itself. Kept from the start, so a record deleted in
+  // another window is reported on Save, not added again.
+  const [main] = useState(() => (tx?.pairId ? transactions.find((t) => t.pairId === tx.pairId && t.type === 'expense') : tx))
   if (tx?.type === 'balance_check') return <BalanceDetails tx={tx} {...props} />
-  // Either half of a goal purchase opens the purchase itself.
-  const main = tx?.pairId ? transactions.find((t) => t.pairId === tx.pairId && t.type === 'expense') : tx
   return <RecordForm tx={main} {...props} />
 }

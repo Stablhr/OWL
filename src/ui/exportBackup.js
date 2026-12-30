@@ -1,7 +1,7 @@
 import { createBackup, markExported } from '../data/backup.js'
 import { isApple } from '../pwa/device.js'
-import { showToast } from './Toast.jsx'
 
+// Returns what to tell the user.
 export async function exportBackup() {
   try {
     const { filename, text } = await createBackup()
@@ -15,10 +15,10 @@ export async function exportBackup() {
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
     }
     await markExported()
-    showToast({ text: `Exported ${filename}. Keep it somewhere other than this device.` })
+    return `Exported ${filename}. Check that the file is there, and keep a copy somewhere other than this device.`
   } catch (e) {
-    if (e.name === 'AbortError') return // the user closed the share sheet
+    if (e.name === 'AbortError') return '' // the user closed the share sheet
     console.error(e)
-    showToast({ text: "OWL couldn't create the backup file. Your records are unchanged, so you can try again." })
+    return "OWL couldn't create the backup file. Your records are unchanged, so you can try again."
   }
 }

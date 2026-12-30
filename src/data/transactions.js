@@ -54,6 +54,7 @@ export const addTransaction = ({ included, ...input }) =>
     const row = { ...BLANK, ...input, id: crypto.randomUUID(), createdAt: now, updatedAt: now }
     assertRow(row)
     if (!row.type.startsWith('goal_')) row.checkId = checkFor(row.date, await db.transactions.toArray(), included)
+    if (row.goalId && !(await db.goals.get(row.goalId))) throw new OwlError('not_found')
     await db.transactions.add(row)
     await assertGoalsNotNegative([row.goalId])
     return row.id

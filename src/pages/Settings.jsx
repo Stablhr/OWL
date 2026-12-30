@@ -12,7 +12,7 @@ import { nextPayday } from '../money/schedule.js'
 import Button from '../ui/Button.jsx'
 import Choices from '../ui/Choices.jsx'
 import { CURRENCIES } from '../ui/currencies.js'
-import { exportBackup } from '../ui/exportBackup.js'
+import ExportButton from '../ui/ExportButton.jsx'
 import Field from '../ui/Field.jsx'
 import { formatDay, formatFullDay } from '../ui/format.js'
 import { messageFor } from '../ui/messages.js'
@@ -50,20 +50,23 @@ async function change(changes) {
 
 function Names() {
   const { settings, transactions, bills, goals, budgets } = useOwl()
-  const [nickname, setNickname] = useState(settings.nickname)
-  const [owlName, setOwlName] = useState(settings.owlName)
+  // Only what was typed is kept here, so a restored backup shows its own values.
+  const [typed, setTyped] = useState({})
+  const { nickname, owlName } = { ...settings, ...typed }
   const { submit, saving, error } = useSubmit()
   const locked = Boolean(settings.usualPay || transactions.length || bills.length || budgets.length || goals.some((g) => g.target !== null))
 
   async function save(e) {
     e.preventDefault()
-    if (await submit(() => saveSettings({ nickname: nickname.trim(), owlName: owlName.trim() }))) showToast({ text: 'Saved' })
+    if (!(await submit(() => saveSettings({ nickname: nickname.trim(), owlName: owlName.trim() })))) return
+    setTyped({})
+    showToast({ text: 'Saved' })
   }
   return (
     <Section title="You and your owl">
       <form onSubmit={save} className="space-y-4">
-        <Field label="Your name" maxLength={40} autoComplete="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} />
-        <Field label="Your owl's name" maxLength={40} autoComplete="off" value={owlName} onChange={(e) => setOwlName(e.target.value)} />
+        <Field label="Your name" maxLength={40} autoComplete="nickname" value={nickname} onChange={(e) => setTyped({ ...typed, nickname: e.target.value })} />
+        <Field label="Your owl's name" maxLength={40} autoComplete="off" value={owlName} onChange={(e) => setTyped({ ...typed, owlName: e.target.value })} />
         {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
         <Button type="submit" look="secondary" disabled={saving}>Save names</Button>
       </form>
@@ -77,21 +80,24 @@ function Names() {
 function Pay({ onSchedule }) {
   const { settings, paydays } = useOwl()
   const next = nextPayday(settings.paySchedules, new Set(paydays.map((p) => p.id)), useToday())
-  const [text, setText] = useState(amountText(settings.usualPay, settings.currency))
+  const [typed, setTyped] = useState(null)
+  const text = typed ?? amountText(settings.usualPay, settings.currency)
   const { submit, saving, error, setError } = useSubmit()
 
   async function save(e) {
     e.preventDefault()
     const amount = readAmount(text, settings.currency, { optional: true })
     if (amount.error) return setError(amount.error)
-    if (await submit(() => saveSettings({ usualPay: amount.value }))) showToast({ text: 'Saved' })
+    if (!(await submit(() => saveSettings({ usualPay: amount.value })))) return
+    setTyped(null)
+    showToast({ text: 'Saved' })
   }
   return (
     <Section title="Pay">
       <p>{next ? `Next payday: ${formatDay(next)}` : 'No fixed payday. Safe to spend covers the next 30 days.'}</p>
       <Button look="secondary" onClick={onSchedule}>Change pay schedule</Button>
       <form onSubmit={save} noValidate className="space-y-4">
-        <MoneyInput label="Usual pay" hint="Filled in for you on payday. You can change it each time." currency={settings.currency} value={text} error={error} onChange={setText} />
+        <MoneyInput label="Usual pay" hint="Filled in for you on payday. You can change it each time." currency={settings.currency} value={text} error={error} onChange={setTyped} />
         <Button type="submit" look="secondary" disabled={saving}>Save usual pay</Button>
       </form>
     </Section>
@@ -105,7 +111,7 @@ function ResetSheet({ onClose }) {
     <Sheet title="Erase everything" onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); if (typed === 'RESET') submit(resetAll) }} className="space-y-4">
         <p>This deletes every record, goal, bill, budget and setting from this device. It can't be undone without a backup file.</p>
-        <Button look="secondary" className="w-full" onClick={exportBackup}>Export a backup first</Button>
+        <ExportButton look="secondary" className="w-full">Export a backup first</ExportButton>
         <Field label="Type RESET to confirm" autoComplete="off" autoCapitalize="characters" value={typed} onChange={(e) => setTyped(e.target.value)} />
         {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
         <Button type="submit" look="danger" className="w-full" disabled={saving || typed !== 'RESET'}>Erase it all</Button>
@@ -140,8 +146,8 @@ export default function Settings() {
           <p>Your records are only on this device. {STORAGE[storage]}</p>
           <p className="font-semibold">{settings.lastExportAt ? `Last backup: ${formatFullDay(localDate(new Date(settings.lastExportAt)))}` : 'No backup yet'}</p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={exportBackup}>Export a backup</Button>
             <Button look="secondary" onClick={() => setSheet('restore')}>Restore a backup</Button>
+            <ExportButton>Export a backup</ExportButton>
           </div>
           <p className="text-sm text-quiet">Anyone who has the file can read it, so keep it somewhere private.</p>
         </Section>

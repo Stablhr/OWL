@@ -10,6 +10,7 @@ import { unpaidDueDates } from '../money/schedule.js'
 import { EXPENSE_CATEGORIES } from '../money/categories.js'
 import Button from '../ui/Button.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
+import { isDoubleTap } from '../ui/doubleTap.js'
 import { formatDay, formatFullDay } from '../ui/format.js'
 import { messageFor } from '../ui/messages.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
@@ -80,6 +81,7 @@ function Bill({ bill, dates, onPay, onEdit }) {
   const day = (d) => (d.slice(0, 4) === today.slice(0, 4) ? formatDay(d) : formatFullDay(d))
 
   async function skip() {
+    if (isDoubleTap()) return
     try {
       await skipBill(bill.id, due)
       showToast({ text: `Skipped ${bill.name} for ${day(due)}`, undo: () => unskipBill(bill.id, due) })

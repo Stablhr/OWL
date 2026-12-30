@@ -107,3 +107,39 @@ test('says whether the browser protects the records', async ({ page }) => {
   await settings(page)
   await expect(page.getByText(/Your browser (has agreed|has not agreed|can't say)/)).toBeVisible()
 })
+
+test('restoring refreshes the fields and asks the browser to keep the records', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.asked = 0
+    if (!navigator.storage) return
+    navigator.storage.persisted = async () => false
+    navigator.storage.persist = async () => (window.asked++, false)
+  })
+  await settings(page)
+  await expect(page.getByLabel('Your name')).toHaveValue('Ana')
+  const file = JSON.parse(await exported(page))
+  Object.assign(file.tables.settings[0], { nickname: 'Ben', usualPay: 2000000 })
+  if (await page.evaluate(() => Boolean(navigator.storage))) expect(await page.evaluate(() => window.asked)).toBeGreaterThan(0)
+  await button(page, 'Restore a backup').click()
+  await choose(page, JSON.stringify(file))
+  await button(page, 'Restore this backup').click()
+  await expect(page.getByLabel('Your name')).toHaveValue('Ben')
+  await expect(page.getByLabel('Usual pay')).toHaveValue('20000')
+})
+
+test('a failed export says so inside the open form', async ({ page }) => {
+  await settings(page)
+  await button(page, 'Erase everything').click()
+  await page.evaluate(() => (URL.createObjectURL = () => { throw new Error('full') }))
+  await page.evaluate(() => (navigator.canShare = () => false))
+  await button(page, 'Export a backup first').click()
+  await expect(page.getByRole('dialog').getByText("OWL couldn't create the backup file.")).toBeVisible()
+})
+
+test('closing the file picker keeps the restore form open', async ({ page }) => {
+  await settings(page)
+  await button(page, 'Restore a backup').click()
+  await page.getByLabel('Choose a backup file').dispatchEvent('cancel', { bubbles: true, cancelable: true })
+  await page.waitForTimeout(200)
+  await expect(page.getByRole('dialog')).toBeVisible()
+})

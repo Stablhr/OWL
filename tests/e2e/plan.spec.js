@@ -76,3 +76,16 @@ test('a budget says what is left, for when, and what to do', async ({ page }) =>
   await button(page, 'Remove budget').click()
   await expect(food).toHaveCount(0)
 })
+
+test('a double tap skips one date only', async ({ page }) => {
+  await bills(page)
+  const skip = bill(page).getByRole('button', { name: 'Skip this one' })
+  await skip.click()
+  await expect(bill(page)).toContainText('due Feb 10')
+  await skip.click()
+  await page.waitForTimeout(300)
+  await expect(bill(page)).toContainText('due Feb 10')
+  await page.waitForTimeout(1000)
+  await skip.click() // a later, deliberate tap still works
+  await expect(bill(page)).toContainText('due Mar 10')
+})

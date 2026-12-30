@@ -11,9 +11,12 @@ export const amountText = (minor, currency) => {
   return (minor / units).toFixed(minor % units ? Math.log10(units) : 0)
 }
 
+// Phones in some regions have a comma key and no dot, so there "12,50" means 12.50.
+const COMMA_CENTS = new Intl.NumberFormat().format(1.5).includes(',')
+
 // Reads a form's amount: { value } or { error } with words to show. An empty optional amount is null.
 export function readAmount(text, currency, { optional = false, allowZero = false } = {}) {
-  const result = parseAmount(text, currency)
+  const result = parseAmount(COMMA_CENTS ? text.replace(/^(\D*\d+),(\d{1,2})$/, '$1.$2') : text, currency)
   if (result.ok) return { value: result.value }
   if (optional && result.reason === 'empty') return { value: null }
   if (allowZero && result.reason === 'zero') return { value: 0 }

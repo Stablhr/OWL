@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { confirmPayday, missPayday, snoozePayday } from '../data/paydays.js'
 import IncludedToggle from '../forms/IncludedToggle.jsx'
 import Button from './Button.jsx'
+import { isDoubleTap } from './doubleTap.js'
 import { formatDay } from './format.js'
 import MoneyInput, { amountText, readAmount } from './MoneyInput.jsx'
 import { useOwl, useOwlName } from './owlData.js'
@@ -19,10 +20,11 @@ export default function PaydayPrompt({ payday, today, onReceived }) {
     e.preventDefault()
     const amount = readAmount(text, settings.currency)
     if (amount.error) return setError(amount.error)
+    if (isDoubleTap()) return
     const saved = await submit(() => confirmPayday({ paydayDate: payday, amount: amount.value, date: payday, included }))
     if (saved) onReceived(amount.value)
   }
-  const answer = async (action, reply) => (await submit(action)) && showToast({ text: reply })
+  const answer = async (action, reply) => !isDoubleTap() && (await submit(action)) && showToast({ text: reply })
 
   return (
     <form onSubmit={yes} noValidate className="space-y-3 rounded-2xl border-2 border-gold bg-card p-4">
