@@ -16,6 +16,7 @@ import { messageFor } from '../ui/messages.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import Page from '../ui/Page.jsx'
 import Progress from '../ui/Progress.jsx'
+import { PLAN } from '../ui/Tabs.jsx'
 import { showToast } from '../ui/Toast.jsx'
 import { useToday } from '../ui/useToday.js'
 
@@ -63,14 +64,16 @@ function Budgets() {
   const add = <Button look={usage.length ? 'secondary' : 'primary'} className={usage.length ? 'w-full' : ''} onClick={() => setSheet({})}>Add a budget</Button>
 
   return (
-    <>
-      {usage.length === 0 && (
-        <EmptyState title="Budgets are optional" action={add}>Set a limit for all spending, or only for the categories you want to watch.</EmptyState>
-      )}
-      {usage.length > 0 && usage.length <= EXPENSE_CATEGORIES.length && add}
-      {usage.map((item) => <Budget key={item.id} usage={item} range={range} onEdit={() => setSheet({ budget: item })} />)}
+    <Page title="Budget" tabs={PLAN} mood={usage.length ? undefined : 'thinking'}>
+      <div className="space-y-4">
+        {usage.length === 0 && (
+          <EmptyState title="Budgets are optional" action={add}>Set a limit for all spending, or only for the categories you want to watch.</EmptyState>
+        )}
+        {usage.length > 0 && usage.length <= EXPENSE_CATEGORIES.length && add}
+        {usage.map((item) => <Budget key={item.id} usage={item} range={range} onEdit={() => setSheet({ budget: item })} />)}
+      </div>
       {sheet && <BudgetForm budget={sheet.budget} onClose={() => setSheet(null)} />}
-    </>
+    </Page>
   )
 }
 
@@ -119,31 +122,22 @@ function Bills() {
   const add = <Button look={upcoming.length ? 'secondary' : 'primary'} className={upcoming.length ? 'w-full' : ''} onClick={() => setSheet({ edit: true })}>Add a bill</Button>
 
   return (
-    <>
-      {upcoming.length ? add : (
-        <EmptyState title="No bills coming up" action={add}>Add rent, internet or a subscription, and Owllet keeps that money out of what is safe to spend.</EmptyState>
-      )}
-      {upcoming.map(({ bill, dates }) => (
-        <Bill key={bill.id} bill={bill} dates={dates} onPay={(dueDate) => setSheet({ pay: bill, dueDate })} onEdit={() => setSheet({ edit: true, bill })} />
-      ))}
+    <Page title="Bills" tabs={PLAN} mood={upcoming.length ? undefined : 'thinking'}>
+      <div className="space-y-4">
+        {upcoming.length ? add : (
+          <EmptyState title="No bills coming up" action={add}>Add rent, internet or a subscription, and Owllet keeps that money out of what is safe to spend.</EmptyState>
+        )}
+        {upcoming.map(({ bill, dates }) => (
+          <Bill key={bill.id} bill={bill} dates={dates} onPay={(dueDate) => setSheet({ pay: bill, dueDate })} onEdit={() => setSheet({ edit: true, bill })} />
+        ))}
+      </div>
       {sheet?.pay && <PayBillSheet bill={sheet.pay} dueDate={sheet.dueDate} onClose={() => setSheet(null)} />}
       {sheet?.edit && <EditBillSheet bill={sheet.bill} onClose={() => setSheet(null)} />}
-    </>
+    </Page>
   )
 }
 
-const tab = 'flex min-h-11 flex-1 items-center justify-center rounded-xl font-semibold aria-[current=page]:bg-action aria-[current=page]:text-on-action'
-
 export default function Plan() {
   const [params] = useSearchParams()
-  const showBills = params.get('tab') === 'bills'
-  return (
-    <Page title="Plan">
-      <nav aria-label="Plan sections" className="mb-4 flex gap-1 rounded-2xl bg-card p-1">
-        <Link to="/plan" className={tab} aria-current={showBills ? undefined : 'page'}>Budget</Link>
-        <Link to="/plan?tab=bills" className={tab} aria-current={showBills ? 'page' : undefined}>Bills</Link>
-      </nav>
-      <div className="space-y-4">{showBills ? <Bills /> : <Budgets />}</div>
-    </Page>
-  )
+  return params.get('tab') === 'bills' ? <Bills /> : <Budgets />
 }

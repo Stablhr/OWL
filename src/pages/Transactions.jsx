@@ -10,6 +10,7 @@ import Field from '../ui/Field.jsx'
 import { formatFullDay, labelOf } from '../ui/format.js'
 import { useOwl } from '../ui/owlData.js'
 import Page from '../ui/Page.jsx'
+import { MONEY } from '../ui/Tabs.jsx'
 import TransactionRow, { newestFirst, titleOf } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
 
@@ -48,7 +49,7 @@ export default function Transactions() {
   const dayName = (day) => (day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : formatFullDay(day))
 
   return (
-    <Page title="Transactions">
+    <Page title="List" tabs={MONEY} mood={transactions.length ? undefined : 'thinking'}>
       {!transactions.length ? (
         <EmptyState title="Nothing recorded yet" action={<Button onClick={() => setSheet({})}>Add your first expense</Button>}>
           Each expense you add keeps your safe to spend number true.

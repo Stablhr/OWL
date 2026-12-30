@@ -15,6 +15,7 @@ import { formatFullDay } from '../ui/format.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import Page from '../ui/Page.jsx'
 import Progress from '../ui/Progress.jsx'
+import { PLAN } from '../ui/Tabs.jsx'
 import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
 
@@ -92,7 +93,7 @@ export default function Goals() {
     .sort((a, b) => ORDER[a.status] - ORDER[b.status] || byPriority(a, b))
 
   return (
-    <Page title="Goals">
+    <Page title="Goals" tabs={PLAN} mood={shown.length ? undefined : 'thinking'}>
       <div className="space-y-4">
         {shown.length ? (
           <>

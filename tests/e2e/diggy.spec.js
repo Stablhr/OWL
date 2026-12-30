@@ -26,10 +26,21 @@ async function reacts(page, name, action) {
 
 test('Diggy is on every page', async ({ page }) => {
   await start(page)
-  for (const path of ['/', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
+  for (const path of ['/', '/calendar', '/transactions', '/forest', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
     await page.goto(path)
     await expect(page.locator('main [data-act]:visible'), path).toHaveCount(1)
+    await expect(button(page, 'Say hi to Diggy'), path).toHaveCount(1)
     if (path !== '/settings') await page.getByRole('link', { name: 'Settings' }).click({ trial: true }) // nothing covers it
+  }
+})
+
+test('there is still only one Diggy when a page is empty, and he can be tapped', async ({ page }) => {
+  await start(page, { transactions: [], goals: [], bills: [] })
+  for (const path of ['/transactions', '/goals', '/plan', '/plan?tab=bills']) {
+    await page.goto(path)
+    await expect(page.locator('main [data-act]:visible'), path).toHaveCount(1)
+    await expect(page.locator('main [data-act]:visible'), path).toHaveAttribute('data-mood', 'thinking')
+    await reacts(page, 'giggle', () => button(page, 'Say hi to Diggy').click())
   }
 })
 

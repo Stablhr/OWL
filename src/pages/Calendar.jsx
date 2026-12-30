@@ -7,6 +7,7 @@ import Button from '../ui/Button.jsx'
 import { formatDayName, formatLongDay, formatMonth, shortAmount } from '../ui/format.js'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import Page from '../ui/Page.jsx'
+import { MONEY } from '../ui/Tabs.jsx'
 import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
 
@@ -79,7 +80,7 @@ export default function Calendar() {
   }
 
   return (
-    <Page title="Calendar">
+    <Page title="Calendar" tabs={MONEY}>
       <div className="space-y-4">
         <div className="flex items-center gap-1">
           <h2 aria-live="polite" className="min-w-0 flex-1 font-display text-2xl font-medium">{formatMonth(month)}</h2>

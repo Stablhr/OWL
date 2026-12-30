@@ -18,9 +18,9 @@ test('works offline after the first visit, and nothing leaves the app', async ({
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByTestId('safe-to-spend')).toHaveText('₱4,250')
 
-  for (const [path, title] of [['/transactions', 'Transactions'], ['/goals', 'Goals'], ['/plan', 'Plan'], ['/settings', 'Settings']]) {
+  for (const [path, title] of [['/calendar', 'Calendar'], ['/transactions', 'List'], ['/forest', 'Your forest'], ['/goals', 'Goals'], ['/plan', 'Budget'], ['/settings', 'Settings']]) {
     await page.goto(path)
-    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeAttached()
   }
   await page.goto('/')
   await expect(page.getByTestId('safe-to-spend')).toHaveText('₱4,250')

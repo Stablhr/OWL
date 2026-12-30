@@ -58,7 +58,7 @@ export default function UpdatePrompt() {
   }
 
   return (
-    <div role="status" className="space-y-2 pr-12 empty:hidden">
+    <div role="status" className="space-y-2 pr-12 pb-[max(1rem,env(safe-area-inset-top))] empty:hidden">
       {!online && <p className="mb-3 inline-block rounded-lg bg-card px-3 py-1.5 text-sm font-semibold">Offline, still saving on this device</p>}
       {ready && (
         <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-card py-2 pr-2 pl-4">

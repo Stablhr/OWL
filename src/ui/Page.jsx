@@ -1,15 +1,25 @@
+import Fireflies from '../forest/Fireflies.jsx'
 import PetDiggy from '../owl/PetDiggy.jsx'
+import JungleScene from './JungleScene.jsx'
+import { useOwl } from './owlData.js'
+import Tabs from './Tabs.jsx'
 
-export default function Page({ title, action, children }) {
+// A page under a short band of forest, with Diggy looking over its edge. `tabs` are the pages beside this one.
+export default function Page({ title, tabs, mood, children }) {
+  const { diggyMoves } = useOwl().settings
   return (
-    <div className="group/page">
-      <header className="relative mb-5 flex min-h-11 items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-medium">{title}</h1>
-        {action}
-        {/* He perches on the first card, unless the page already shows him in an empty state. */}
-        <PetDiggy size={56} className="absolute right-12 -bottom-6 group-has-data-scene/page:hidden" />
+    <>
+      <header
+        data-still={diggyMoves ? undefined : ''}
+        className="forest relative isolate -mx-4 -mt-[max(1rem,env(safe-area-inset-top))] mb-5 flex flex-col items-start overflow-hidden pt-[max(0.75rem,env(safe-area-inset-top))] pr-17 pl-3 md:mx-0 md:mt-0 md:rounded-3xl md:pr-3"
+      >
+        <JungleScene className="absolute inset-0 -z-1 size-full" />
+        <span className="absolute inset-0 -z-1"><Fireflies count={8} /></span>
+        <h1 className={tabs ? 'sr-only' : 'rounded-2xl bg-[#fff8e4] px-4 py-1.5 font-display text-2xl font-medium text-[#173b2a]'}>{title}</h1>
+        {tabs && <Tabs label="On this page" items={tabs.map((tab) => ({ ...tab, current: tab.label === title }))} />}
+        <PetDiggy mood={mood} size={144} className="mt-2 -mb-[62px] ml-[calc(50%+1.75rem)] -translate-x-1/2 md:ml-[50%]" />
       </header>
       {children}
-    </div>
+    </>
   )
 }
