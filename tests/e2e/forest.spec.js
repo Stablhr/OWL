@@ -51,8 +51,8 @@ test('each goal is a tree that opens that goal', async ({ page }) => {
   await page.getByRole('link', { name: 'Laptop tree, 30 percent, ₱3,000 of ₱10,000' }).click()
   await expect(page.getByRole('heading', { name: 'Goals' })).toBeAttached()
   await page.getByRole('link', { name: 'Home' }).click()
-  await page.getByRole('link', { name: /^Phone tree/ }).click()
-  await expect(page.getByRole('article', { name: 'Phone' })).toBeInViewport({ ratio: 0.9 })
+  await page.getByRole('link', { name: /^Trip tree/ }).click()
+  await expect(page.getByRole('article', { name: 'Trip' })).toBeInViewport({ ratio: 0.9 })
 })
 
 test('with no goals, the soil opens the new goal form', async ({ page }) => {
@@ -63,11 +63,21 @@ test('with no goals, the soil opens the new goal form', async ({ page }) => {
   await expect(page.getByRole('link', { name: /^Bike tree/ })).toBeVisible()
 })
 
-test('five goals show three trees and "and 2 more"', async ({ page }) => {
+test('five goals show two trees and "and 3 more", which opens Forest', async ({ page }) => {
   await open(page, { ...example(), goals: goals('Laptop', 'Trip', 'Phone', 'Camera', 'Bike') })
-  await expect(forest(page).getByRole('link', { name: / tree, / })).toHaveCount(3)
-  await forest(page).getByRole('link', { name: 'and 2 more' }).click()
-  await expect(page).toHaveURL('/goals')
+  await expect(forest(page).getByRole('link', { name: / tree, / })).toHaveCount(2)
+  await expect(forest(page).getByRole('link', { name: 'and 3 more' })).toHaveAttribute('href', '/forest')
+})
+
+test('one goal stands on the left, and Diggy fills the middle', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await open(page, example())
+  const owl = await diggy(page).boundingBox()
+  const tree = await forest(page).getByRole('link', { name: /^Laptop tree/ }).boundingBox()
+  expect(owl.width).toBeGreaterThanOrEqual(160)
+  expect(owl.width).toBeLessThanOrEqual(180)
+  expect(Math.abs(owl.x + owl.width / 2 - 180)).toBeLessThanOrEqual(1)
+  expect(tree.x + tree.width).toBeLessThanOrEqual(owl.x)
 })
 
 test('tapping Diggy moves to his next line and announces it', async ({ page }) => {
@@ -81,30 +91,23 @@ test('tapping Diggy moves to his next line and announces it', async ({ page }) =
   await expect(spoken).toHaveText('Internet is due tomorrow. ₱4,500.')
 })
 
-test('lanterns say which bills are paid', async ({ page }) => {
-  const data = example()
-  data.bills.push({ ...data.bills[0], id: 'b2', name: 'Water', schedules: [{ kind: 'monthly', anchor: '2027-01-05', days: [5], until: null }] })
-  data.transactions.push(tx('expense', 100, { checkId: 'c1', billId: 'b2', billDueDate: '2027-01-05' }))
-  await open(page, data)
-  const lanterns = page.getByRole('list', { name: 'Bills this month' }).getByRole('listitem')
-  await expect(lanterns).toHaveText(['Internet, due Jan 10, not paid yet', 'Water, due Jan 5, paid'])
-})
-
-test('safe to spend is above the bottom bar on a 360 by 640 screen', async ({ page }) => {
+test('safe to spend leaves 72 px above the bottom bar on a 360 by 640 screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await open(page, example())
   const amount = await page.getByTestId('safe-to-spend').boundingBox()
   const bar = await page.getByRole('navigation', { name: 'Main' }).boundingBox()
-  expect(amount.y + amount.height).toBeLessThanOrEqual(bar.y)
+  expect(amount.y + amount.height).toBeLessThanOrEqual(bar.y - 72)
 })
 
-for (const width of [320, 360, 390, 1280]) {
+const highLevel = Array.from({ length: 40 }, (_, i) => ({ id: `2026-11-${i + 10}`, points: 50, quests: null, nothingSpent: false }))
+
+for (const width of [320, 360, 412, 768, 1280]) {
   test(`nothing overlaps Diggy or his words at ${width} px, even with long names`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    await open(page, { ...example(), goals: goals('Emergency money for the whole family 27', 'Emergency money for all of our pets 2027', 'Trip', 'Bike'), settings: { nickname: 'Maria Christina Angelica' } })
+    await open(page, { ...example(), goals: goals('Emergency money for the whole family 27', 'Emergency money for all of our pets 2027', 'Trip', 'Bike'), days: highLevel, settings: { nickname: 'Maria Christina Angelica' } })
     await expect(diggy(page)).toBeVisible()
     const others = [...(await forest(page).getByRole('link').all()), forest(page).getByRole('heading')]
-    expect(others).toHaveLength(5)
+    expect(others).toHaveLength(4)
     const bubble = forest(page).getByTestId('speech')
     for (const other of others) {
       expect.soft(await overlap(diggy(page), other)).toBe(false)
@@ -116,12 +119,34 @@ for (const width of [320, 360, 390, 1280]) {
   })
 }
 
+for (const width of [360, 412, 768]) {
+  test(`what levels add keeps clear of Diggy, his words and the signs at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page, { ...example(), goals: goals('Laptop', 'Trip', 'Phone', 'Bike'), days: highLevel })
+    await expect(diggy(page)).toBeVisible()
+    await expect(forest(page).locator('[data-level]')).toHaveCount(8)
+    const touching = await page.evaluate(() => {
+      const scene = document.querySelector('.forest')
+      const things = [scene.querySelector('button'), scene.querySelector('[data-testid=speech]'), ...scene.querySelectorAll('a span')]
+      const shapes = [...scene.querySelectorAll('[data-level] :is(path, ellipse, circle, rect)')]
+      return shapes.flatMap((shape) => {
+        const a = shape.getBoundingClientRect()
+        return things.filter((thing) => {
+          const b = thing.getBoundingClientRect()
+          return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        }).map((thing) => `level ${shape.closest('[data-level]').dataset.level} and ${thing.textContent || 'Diggy'}`)
+      })
+    })
+    expect([...new Set(touching)]).toEqual([])
+  })
+}
+
 test('text at 200% keeps the level and the goal signs clear of everything else', async ({ page }) => {
   await open(page, { ...example(), goals: goals('Laptop', 'Trip', 'Phone', 'Camera') })
   await expect(diggy(page)).toBeVisible()
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
   expect(await overlap(page.getByRole('link', { name: 'Settings' }), forest(page).getByText('New Sprout'))).toBe(false)
-  const more = await forest(page).getByRole('link', { name: 'and 1 more' }).boundingBox()
+  const more = await forest(page).getByRole('link', { name: 'and 2 more' }).boundingBox()
   expect(more.x + more.width).toBeLessThanOrEqual(page.viewportSize().width)
   expect(await overlap(diggy(page), forest(page).getByTestId('speech'))).toBe(false)
 })

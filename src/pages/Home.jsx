@@ -65,7 +65,7 @@ export default function Home() {
         lines={linesFor(data, { ...data.forest, money })} mood={mood} onPlant={() => setSheet({ plant: true })}
       />
 
-      <div className="relative -mt-6"><SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} /></div>
+      <div className="relative -mt-8"><SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} /></div>
 
       {result?.cash < 0 && (
         <section className="space-y-2 rounded-2xl bg-card p-4">

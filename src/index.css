@@ -11,6 +11,7 @@
   --action: #244e35;
   --on-action: #ffffff;
   --alert: #b52e4c;
+  --safe: #173b2a;
 }
 
 [data-theme='dark'] {
@@ -24,6 +25,7 @@
   --action: #b7c94a;
   --on-action: #173b2a;
   --alert: #f2a0ae;
+  --safe: #21503a;
 }
 
 @theme inline {
@@ -151,10 +153,34 @@
   --tree-light: #6a9a50;
 }
 
+/* A gradient instead of a blur or a shadow, so cheap phones can keep up. */
+.fireflies {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-sky='evening'] .fireflies {
+  display: block;
+}
+.firefly {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbd6 0 11%, #ffe066b3 16%, #ffe06640 38%, transparent 70%);
+}
+.fireflies[data-edges] .firefly {
+  width: 11px;
+  height: 11px;
+  opacity: 0.45;
+}
+
 /* A light edge around the dark outline, so it shows on every part of the drawing. */
 .forest :focus-visible {
   outline-color: #173b2a;
-  box-shadow: 0 0 0 7px #fff4da;
+  box-shadow: 0 0 0 7px #fff8e4;
 }
 @media (prefers-reduced-motion: no-preference) {
   .forest:not([data-still]) .sway {
@@ -170,8 +196,14 @@
     transform-box: fill-box;
     transform-origin: center;
   }
-  .forest:not([data-still]) .glimmer {
-    animation: glimmer 2.4s ease-in-out infinite alternate;
+  .forest:not([data-still]) .firefly,
+  .fireflies[data-edges]:not([data-still]) .firefly {
+    animation:
+      firefly-glow 2.6s ease-in-out var(--start) infinite alternate,
+      firefly-drift 11s ease-in-out var(--start) infinite alternate;
+  }
+  .fireflies[data-edges]:not([data-still]) .firefly {
+    animation-name: firefly-dim, firefly-rise;
   }
 }
 .forest[data-paused] * {
@@ -190,8 +222,30 @@
     transform: scaleX(0.55);
   }
 }
-@keyframes glimmer {
+@keyframes firefly-glow {
   to {
-    opacity: 0.25;
+    opacity: 0.3;
+  }
+}
+@keyframes firefly-dim {
+  to {
+    opacity: 0.1;
+  }
+}
+@keyframes firefly-drift {
+  33% {
+    transform: translate(1.6rem, -1.1rem);
+  }
+  66% {
+    transform: translate(-0.8rem, -2rem);
+  }
+  to {
+    transform: translate(-1.8rem, 0.7rem);
+  }
+}
+/* Those at the edges only go up and down, so they never drift behind the text. */
+@keyframes firefly-rise {
+  to {
+    transform: translateY(-3rem);
   }
 }

@@ -1,4 +1,5 @@
-import Owl from '../owl/Owl.jsx'
+import Fireflies from '../forest/Fireflies.jsx'
+import { OwlPicture } from '../owl/Owl.jsx'
 import JungleScene from './JungleScene.jsx'
 
 const OPTIONS = [
@@ -20,7 +21,8 @@ export default function AppearanceChoices({ value, onChange }) {
               {skies.map((sky) => (
                 <span key={sky} data-sky={sky} className="relative flex-1">
                   <JungleScene className="absolute inset-0 size-full" />
-                  <Owl still size={40} greets={false} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
+                  {sky === 'evening' && <Fireflies count={6} still />}
+                  <OwlPicture data-still size={40} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
                 </span>
               ))}
             </span>

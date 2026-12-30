@@ -27,14 +27,12 @@ test('no target: two deposits on one day count once, by the day they were made',
   expect(treeFor(goal({ target: null }), days).stage).toBe(0)
 })
 
-test('shows three trees by priority then age, and counts the rest', () => {
+test('every growing tree, by priority then age', () => {
   const goals = [
     goal({ id: '1', priority: 'low' }), goal({ id: '2', createdAt: 5 }), goal({ id: '3', createdAt: 4 }), goal({ id: '4', priority: 'high' }),
     goal({ id: '5', status: 'paused', priority: 'low', createdAt: 9 }), goal({ id: '6', status: 'archived', priority: 'high' }),
   ]
-  const { trees, moreTrees } = treesOf(goals, [])
-  expect(trees.map((t) => t.id)).toEqual(['4', '3', '2'])
-  expect(moreTrees).toBe(2)
+  expect(treesOf(goals, []).trees.map((t) => t.id)).toEqual(['4', '3', '2', '5', '1'])
 })
 test('the grove keeps goals once completed, and older archived ones that reached their target', () => {
   const goals = [

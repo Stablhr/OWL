@@ -5,7 +5,6 @@ const FULL = 5
 const BY_PERCENT = [10, 25, 50, 75, 100]
 const BY_DAYS = [[30, FULL], [14, 3], [7, 2], [3, 1]]
 const FRUIT = [0, 0, 1, 2, 3, 4]
-const SHOWN = 3
 
 const PRIORITY = { high: 0, normal: 1, low: 2 }
 export const byPriority = (a, b) => PRIORITY[a.priority] - PRIORITY[b.priority] || a.createdAt - b.createdAt
@@ -41,5 +40,5 @@ export function treesOf(goals, transactions) {
   const growing = goals.filter((g) => g.status === 'active' || g.status === 'paused').sort(byPriority)
   // Before `completedAt` was saved, an archived goal only shows it was finished by having reached its target.
   const finished = (g) => g.status === 'completed' || (g.status === 'archived' && (g.completedAt || treeOf(g).golden))
-  return { trees: growing.slice(0, SHOWN).map(treeOf), moreTrees: Math.max(0, growing.length - SHOWN), grove: goals.filter(finished).map(treeOf) }
+  return { trees: growing.map(treeOf), grove: goals.filter(finished).map(treeOf) }
 }

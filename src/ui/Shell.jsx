@@ -1,7 +1,9 @@
 import { CalendarCheck, House, List, Plus, Settings, Target } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import Fireflies from '../forest/Fireflies.jsx'
 import UpdatePrompt from '../pwa/UpdatePrompt.jsx'
+import { useOwl } from './owlData.js'
 import { ToastHost } from './Toast.jsx'
 
 const LINKS = [
@@ -16,6 +18,7 @@ const item =
 
 export default function Shell({ AddForm }) {
   const [adding, setAdding] = useState(false)
+  const { diggyMoves } = useOwl().settings
   const [before, after] = [LINKS.slice(0, 2), LINKS.slice(2)]
   const link = ({ to, label, icon: Icon }) => (
     <NavLink key={to} to={to} end className={item}>
@@ -26,6 +29,7 @@ export default function Shell({ AddForm }) {
 
   return (
     <div className="md:pl-60">
+      <div className="fixed inset-0 -z-1 md:left-60"><Fireflies count={6} edges still={!diggyMoves} /></div>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-xl focus:bg-card focus:p-3">
         Skip to content
       </a>
@@ -50,7 +54,7 @@ export default function Shell({ AddForm }) {
       >
         <NavLink
           to="/settings" aria-label="Settings"
-          className="absolute z-2 top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet group-has-[.forest]/main:bg-[#fff4da] group-has-[.forest]/main:text-[#173b2a] group-has-[.forest]/main:ring-2 group-has-[.forest]/main:ring-[#8a5a44] aria-[current=page]:hidden md:top-8 md:right-7 md:group-has-[.forest]/main:top-11 md:group-has-[.forest]/main:right-11"
+          className="absolute z-2 top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-full text-quiet group-has-[.forest]/main:bg-[#fff8e4] group-has-[.forest]/main:text-[#173b2a] aria-[current=page]:hidden md:top-8 md:right-7 md:group-has-[.forest]/main:top-11 md:group-has-[.forest]/main:right-11"
         >
           <Settings aria-hidden />
         </NavLink>

@@ -56,7 +56,7 @@ test('each appearance can be chosen by keyboard, and stays after reopening', asy
     await expect(page.getByRole('radio', { name })).toBeChecked()
     await looks(page, theme, sky)
   }
-  await page.getByRole('radio', { name: 'Dark' }).check()
+  await page.getByRole('radio', { name: 'Dark' }).click()
   await looks(page, 'dark', 'evening')
   await page.reload()
   await looks(page, 'dark', 'evening')
@@ -66,3 +66,37 @@ test('2 am says "Good evening"', async ({ page }) => {
   await open(page, { ...example(), now: at('02:00') })
   await expect(page.getByRole('heading', { name: 'Good evening, Ana' })).toBeVisible()
 })
+
+const flies = (page) => page.getByRole('region', { name: 'Your forest' }).locator('.firefly')
+const edges = (page) => page.locator('[data-edges] .firefly')
+const flying = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.target.matches('.firefly')).length)
+
+test('the evening forest has 14 fireflies, and the morning none', async ({ page }) => {
+  await open(page, { ...example(), now: at('20:00'), settings: { theme: 'time' } })
+  await expect(flies(page)).toHaveCount(14)
+  await expect(flies(page).first()).toBeVisible()
+  await expect.poll(() => flying(page)).toBeGreaterThan(14)
+  await page.clock.setSystemTime(new Date('2027-01-07T09:00:00+08:00'))
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(flies(page).first()).toBeHidden()
+})
+
+test('in dark, six dim ones stay within 12 px of the edges, behind the cards', async ({ page }) => {
+  await open(page, { ...example(), path: '/plan', settings: { theme: 'dark' } })
+  await expect(edges(page)).toHaveCount(6)
+  const { width } = page.viewportSize()
+  for (const fly of await edges(page).all()) {
+    const box = await fly.boundingBox()
+    expect(box.x + box.width <= 12 || box.x >= width - 12).toBe(true)
+  }
+})
+
+for (const [why, media, diggyMoves] of [['with reduced motion', 'reduce', true], ['when Diggy is Still', 'no-preference', false]]) {
+  test(`fireflies stay lit in place ${why}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: media })
+    await open(page, { ...example(), settings: { theme: 'dark', diggyMoves } })
+    await expect(flies(page).first()).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await flying(page)).toBe(0)
+  })
+}
