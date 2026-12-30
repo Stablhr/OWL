@@ -147,3 +147,9 @@ test('the balance itself can be corrected from the list', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('Balance entered')).toHaveCount(0)
 })
+
+test('Save is on screen without scrolling', async ({ page }) => {
+  await open(page, example())
+  await add(page)
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeInViewport({ ratio: 1 })
+})

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { formatDay } from './format.js'
-import { useMoney } from './owlData.js'
+import { useMoney, useOwlName } from './owlData.js'
 
 // One leaf for each day the money has to last. The words beside it say the same thing.
 function DayBranch({ days }) {
@@ -31,13 +31,14 @@ const linkLook = 'inline-flex min-h-11 items-center rounded-xl border border-[#c
 
 export default function SafeToSpend({ result, onEnterBalance }) {
   const money = useMoney()
+  const owl = useOwlName()
   const panel = 'rounded-3xl bg-[#173b2a] p-5 text-[#f7f0d9] [&_:focus-visible]:outline-[#b7c94a]'
 
   if (!result) {
     return (
       <section aria-label="Safe to spend" className={panel}>
         <h2 className="text-lg font-semibold">What is safe to spend?</h2>
-        <p className="mt-1 mb-4 text-[#c5d1b8]">OWL needs to know how much money you have before it can say.</p>
+        <p className="mt-1 mb-4 text-[#c5d1b8]">{owl} needs to know how much money you have before it can say.</p>
         <button type="button" onClick={onEnterBalance} className="min-h-12 w-full rounded-xl bg-lime px-4 font-bold text-[#173b2a]">
           Add how much you have now
         </button>

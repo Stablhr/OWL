@@ -1,6 +1,7 @@
 import { CalendarCheck, House, List, Plus, Settings, Target } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import UpdatePrompt from '../pwa/UpdatePrompt.jsx'
 import { ToastHost } from './Toast.jsx'
 
 const LINKS = [
@@ -53,6 +54,7 @@ export default function Shell({ AddForm }) {
         >
           <Settings aria-hidden />
         </NavLink>
+        <UpdatePrompt />
         <Outlet />
       </main>
       <ToastHost />

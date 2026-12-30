@@ -10,6 +10,8 @@ export default function Sheet({ title, onClose, children }) {
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
+    // React's autoFocus runs before the dialog is visible, so it has no effect here.
+    dialog.querySelector('[data-autofocus]')?.focus()
     return () => dialog.close()
   }, [])
 

@@ -90,3 +90,8 @@ test('asks for a backup, and Later hides it for a week', async ({ page }) => {
   await page.getByRole('button', { name: 'Later' }).click()
   await expect(page.getByText('Back up your records')).toHaveCount(0)
 })
+
+test('the owl goes by the name it was given', async ({ page }) => {
+  await open(page, { ...example(), now: PAYDAY })
+  await expect(page.getByText('Hoot counts it once you say it arrived.')).toBeVisible()
+})

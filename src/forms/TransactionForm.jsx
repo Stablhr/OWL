@@ -137,7 +137,7 @@ function RecordForm({ tx, buyFrom, onClose }) {
           <p>You don't have an active goal yet. <Link to="/goals" onClick={onClose} className="font-semibold underline">Create one</Link> first.</p>
         ) : (
           <>
-            <MoneyInput label={goal ? 'Price' : 'Amount'} currency={currency} value={amount} error={errors.amount} onChange={setAmount} autoFocus={!tx} />
+            <MoneyInput label={goal ? 'Price' : 'Amount'} currency={currency} value={amount} error={errors.amount} onChange={setAmount} data-autofocus={tx ? undefined : true} />
             {goal && (
               <MoneyInput label={`How much comes from ${goal.name}?`} hint={`It holds ${money(inGoal)}. The rest comes from your other money.`} currency={currency} value={fromGoal} error={errors.fromGoal} onChange={setFromGoal} />
             )}
@@ -155,6 +155,9 @@ function RecordForm({ tx, buyFrom, onClose }) {
               <>
                 <IncludedToggle date={date} value={included ?? wasIncluded} onChange={setIncluded} />
                 {payday && <Toggle label={`This is my ${formatDay(payday)} pay`} hint="OWL won't ask about that payday again." checked={isPayday} onChange={setIsPayday} />}
+                <details open={Boolean(tx)}>
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline decoration-line underline-offset-4">More details</summary>
+                  <div className="space-y-4 pb-2">
                 <Field label="Description" hint="Optional" maxLength={80} value={description} onChange={(e) => setDescription(e.target.value)} />
                 {type === 'expense' && (
                   <Field as="select" label="Paid with" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
@@ -163,10 +166,15 @@ function RecordForm({ tx, buyFrom, onClose }) {
                   </Field>
                 )}
                 <Field label="Note" hint="Optional" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+                  </div>
+                </details>
               </>
             )}
-            {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
-            <Button type="submit" className="w-full" disabled={saving}>Save</Button>
+            {/* Stays in view, so a quick expense never needs scrolling. */}
+            <div className="sticky bottom-0 -mx-5 space-y-2 bg-card px-5 py-3">
+              {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
+              <Button type="submit" className="w-full" disabled={saving}>Save</Button>
+            </div>
             {tx && <DeleteButton {...{ tx, submit, saving }} onDone={onClose} />}
           </>
         )}
