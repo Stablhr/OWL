@@ -79,12 +79,12 @@ export default function Celebration() {
   // Without quests the day is not open yet, and earlier days have no points.
   if (busy || !forest.quests.length || closed === what || !(intro || level.number > from || finished.length)) return null
 
+  // It goes away once it is saved as seen, so leaving the app right after cannot show it again.
   function close() {
-    setClosed(what)
     saveSettings({
       forestIntroSeen: true, celebratedLevel: Math.max(level.number, from),
       celebratedGoals: [...settings.celebratedGoals, ...finished.map((tree) => tree.id)],
-    }).catch(console.error)
+    }).catch(console.error).finally(() => setClosed(what))
   }
   return <Screen {...wordsFor({ intro, level, from, trees: all, finished })} trees={intro ? all : finished} onClose={close} />
 }
