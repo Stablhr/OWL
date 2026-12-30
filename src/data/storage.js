@@ -1,0 +1,5 @@
+// Asks the browser not to clear OWL's data when the device runs low on space.
+export async function keepStorage() {
+  if (!navigator.storage?.persist) return 'unsupported'
+  return (await navigator.storage.persist()) ? 'granted' : 'denied'
+}
