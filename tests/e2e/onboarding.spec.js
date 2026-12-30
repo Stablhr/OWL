@@ -101,3 +101,28 @@ test('the currency is fixed once a bill is added', async ({ page }, info) => {
   await expect(page.getByLabel('Currency')).toBeDisabled()
   await expect(page.getByText('Remove the bills you added to change this.')).toBeVisible()
 })
+
+for (const [device, size] of [['phone', null], ['narrow phone', { width: 360, height: 740 }], ['computer', { width: 1280, height: 900 }]]) {
+  test(`the form keeps one size on every step, on a ${device}`, async ({ page }, info) => {
+    if (size) await page.setViewportSize(size)
+    await begin(page, iphone(info))
+    const measure = async (button) => {
+      const boxes = []
+      for (const part of [page.getByRole('main'), page.getByRole('button', { name: 'Say hi to Diggy' }), page.getByRole('heading', { level: 1 }), page.getByRole('button', { name: button, exact: true })]) {
+        const { x, y, width, height } = await part.boundingBox()
+        boxes.push([x, y, width, height].map(Math.round))
+      }
+      return boxes
+    }
+    const first = await measure('Continue')
+    await next(page)
+    expect(await measure('Continue'), 'money').toEqual(first)
+    await next(page)
+    expect(await measure('Continue'), 'pay').toEqual(first)
+    await page.getByLabel('How often are you paid?').selectOption('twice_monthly')
+    // The longest step scrolls on a short screen, so there the button may sit lower.
+    if (page.viewportSize().height > 700) expect(await measure('Continue'), 'pay, filled in').toEqual(first)
+    await next(page)
+    expect(await measure('Finish'), 'bills').toEqual(first)
+  })
+}
