@@ -25,6 +25,7 @@ import { useSubmit } from '../ui/useSubmit.js'
 import { useToday } from '../ui/useToday.js'
 
 const THEMES = [{ id: 'system', label: 'Same as device' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]
+const DIGGY = [{ id: 'moves', label: 'Moves around' }, { id: 'still', label: 'Still' }]
 const STORAGE = {
   granted: 'Your browser has agreed to keep these records.',
   denied: 'Your browser has not agreed to protect these records, so it could clear them when space runs low. Export a backup regularly.',
@@ -44,7 +45,7 @@ async function change(changes) {
   try {
     await saveSettings(changes)
   } catch (e) {
-    showToast({ text: messageFor(e.code) })
+    showToast({ text: messageFor(e.code), act: 'oops' })
   }
 }
 
@@ -52,23 +53,22 @@ function Names() {
   const { settings, transactions, bills, goals, budgets } = useOwl()
   // Only what was typed is kept here, so a restored backup shows its own values.
   const [typed, setTyped] = useState({})
-  const { nickname, owlName } = { ...settings, ...typed }
+  const { nickname } = { ...settings, ...typed }
   const { submit, saving, error } = useSubmit()
   const locked = Boolean(settings.usualPay || transactions.length || bills.length || budgets.length || goals.some((g) => g.target !== null))
 
   async function save(e) {
     e.preventDefault()
-    if (!(await submit(() => saveSettings({ nickname: nickname.trim(), owlName: owlName.trim() })))) return
+    if (!(await submit(() => saveSettings({ nickname: nickname.trim() })))) return
     setTyped({})
     showToast({ text: 'Saved' })
   }
   return (
-    <Section title="You and your owl">
+    <Section title="You">
       <form onSubmit={save} className="space-y-4">
-        <Field label="Your name" maxLength={40} autoComplete="nickname" value={nickname} onChange={(e) => setTyped({ ...typed, nickname: e.target.value })} />
-        <Field label="Your owl's name" maxLength={40} autoComplete="off" value={owlName} onChange={(e) => setTyped({ ...typed, owlName: e.target.value })} />
+        <Field label="Your name" maxLength={40} autoComplete="nickname" value={nickname} onChange={(e) => setTyped({ nickname: e.target.value })} />
         {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
-        <Button type="submit" look="secondary" disabled={saving}>Save names</Button>
+        <Button type="submit" look="secondary" disabled={saving}>Save name</Button>
       </form>
       <Field as="select" label="Currency" disabled={locked} hint={locked ? messageFor('currency_locked') : undefined} value={settings.currency} onChange={(e) => change({ currency: e.target.value })}>
         {CURRENCIES.map((code) => <option key={code}>{code}</option>)}
@@ -166,6 +166,7 @@ export default function Settings() {
 
         <Section title="Appearance">
           <Choices legend="Theme" name="theme" options={THEMES} value={settings.theme} onChange={(theme) => change({ theme })} />
+          <Choices legend="Diggy" name="diggy" options={DIGGY} value={settings.diggyMoves ? 'moves' : 'still'} onChange={(id) => change({ diggyMoves: id === 'moves' })} />
         </Section>
 
         <Names />

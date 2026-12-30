@@ -84,9 +84,9 @@ function Bill({ bill, dates, onPay, onEdit }) {
     if (isDoubleTap()) return
     try {
       await skipBill(bill.id, due)
-      showToast({ text: `Skipped ${bill.name} for ${day(due)}`, undo: () => unskipBill(bill.id, due) })
+      showToast({ text: `Skipped ${bill.name} for ${day(due)}`, act: 'pick', undo: () => unskipBill(bill.id, due) })
     } catch (e) {
-      showToast({ text: messageFor(e.code) })
+      showToast({ text: messageFor(e.code), act: 'oops' })
     }
   }
 

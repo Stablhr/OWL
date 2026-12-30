@@ -1,4 +1,5 @@
 import { createBackup, markExported } from '../data/backup.js'
+import { react } from '../owl/diggy.js'
 import { isApple } from '../pwa/device.js'
 
 // Returns what to tell the user.
@@ -15,10 +16,12 @@ export async function exportBackup() {
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
     }
     await markExported()
+    react('cheer')
     return `Exported ${filename}. Check that the file is there, and keep a copy somewhere other than this device.`
   } catch (e) {
     if (e.name === 'AbortError') return '' // the user closed the share sheet
     console.error(e)
+    react('oops')
     return "Owllet couldn't create the backup file. Your records are unchanged, so you can try again."
   }
 }

@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { Component, useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import { keepStorage } from './data/storage.js'
+import { useDiggyWatching } from './owl/diggy.js'
 import Goals from './pages/Goals.jsx'
 import Home from './pages/Home.jsx'
 import Onboarding from './pages/Onboarding.jsx'
@@ -49,6 +50,7 @@ const Onboarded = ({ yes }) => (yes ? <Outlet /> : <Navigate to="/welcome" repla
 
 function Pages() {
   const data = useOwlQuery()
+  useDiggyWatching()
   useTheme(data?.settings.theme)
   const onboarded = data?.settings.onboarded
   // Asked once there are records, however they got here, and again on later visits if the browser said no.

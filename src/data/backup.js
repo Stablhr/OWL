@@ -95,7 +95,7 @@ function isValid(tables) {
       (s) =>
         s.id === 'app' && isCurrency(s.currency) && s.paySchedules.every(isSchedule) &&
         ['weekly', 'monthly'].includes(s.budgetPeriod) && isAmount(s.noticeAt) && orNull(isAmount)(s.usualPay) &&
-        [s.nickname, s.owlName, s.theme].every(isText) && s.onboarded === true &&
+        [s.nickname, s.theme].every(isText) && ['boolean', 'undefined'].includes(typeof s.diggyMoves) && s.onboarded === true &&
         [s.lastChangeAt, s.lastExportAt].every(orNull(isTime)) &&
         [s.firstUsedOn, s.paydaySnoozedOn, s.backupSnoozedUntil].every(orNull(isDate)),
     )

@@ -4,11 +4,11 @@ import { OwlError } from './errors.js'
 const DEFAULTS = {
   id: 'app',
   nickname: '',
-  owlName: '',
   currency: 'PHP',
   paySchedules: [],
   usualPay: null,
   theme: 'system',
+  diggyMoves: true,
   budgetPeriod: 'monthly',
   noticeAt: 80,
   paydaySnoozedOn: null,

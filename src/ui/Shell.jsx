@@ -50,7 +50,7 @@ export default function Shell({ AddForm }) {
       >
         <NavLink
           to="/settings" aria-label="Settings"
-          className="absolute top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet aria-[current=page]:hidden md:top-8 md:right-7"
+          className="absolute z-2 top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet aria-[current=page]:hidden md:top-8 md:right-7"
         >
           <Settings aria-hidden />
         </NavLink>

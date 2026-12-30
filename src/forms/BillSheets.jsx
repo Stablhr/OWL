@@ -30,7 +30,7 @@ export function PayBillSheet({ bill, dueDate, onClose }) {
       billId: bill.id, dueDate, amount: read.value, date, included: mayBeIncluded(date, transactions) ? included : undefined,
     }))
     if (!saved) return
-    showToast({ text: `${bill.name} is paid.` })
+    showToast({ text: `${bill.name} is paid.`, act: 'salute' })
     onClose()
   }
 

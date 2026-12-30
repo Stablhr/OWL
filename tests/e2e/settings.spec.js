@@ -64,7 +64,7 @@ test('currency is locked with a reason', async ({ page }) => {
 test('names are saved', async ({ page }) => {
   await settings(page)
   await page.getByLabel('Your name').fill('Carlo')
-  await button(page, 'Save names').click()
+  await button(page, 'Save name').click()
   await expect(page.getByRole('status')).toHaveText('Saved')
   await page.getByRole('link', { name: 'Home' }).click()
   await expect(page.getByRole('heading', { name: 'Good morning, Carlo' })).toBeVisible()

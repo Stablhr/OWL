@@ -14,7 +14,7 @@ const iphone = (info) => info.project.name === 'iphone'
 test('a full setup gives the right number', async ({ page }, info) => {
   await begin(page, iphone(info))
   await page.getByLabel('What should we call you?').fill('Ana')
-  await page.getByLabel('Name your owl').fill('Hoot')
+  await expect(page.getByRole('heading', { name: "Hello, I'm Diggy" })).toBeVisible()
   await next(page)
   await page.getByLabel('How much money do you have right now?').fill('12,000')
   await page.getByLabel('How much of that is savings').fill('3000')

@@ -130,3 +130,15 @@ test('refuses a file whose own date is broken', async () => {
   const file = JSON.parse((await createBackup()).text)
   expect(readBackup(JSON.stringify({ ...file, exportedAt: 'yesterday' }))).toEqual({ ok: false, reason: 'damaged' })
 })
+
+test('a backup from before Diggy could be kept still is restored', async () => {
+  const file = JSON.parse((await createBackup()).text)
+  file.tables.settings[0].owlName = 'Hoot'
+  delete file.tables.settings[0].diggyMoves
+  const backup = readBackup(JSON.stringify(file))
+  expect(backup.ok).toBe(true)
+  await restoreBackup(backup.data)
+  expect((await getSettings()).diggyMoves).toBe(true)
+  file.tables.settings[0].diggyMoves = 'fast'
+  expect(readBackup(JSON.stringify(file))).toEqual({ ok: false, reason: 'damaged' })
+})

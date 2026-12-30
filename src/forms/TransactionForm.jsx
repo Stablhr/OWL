@@ -31,7 +31,7 @@ function DeleteButton({ tx, onDone, submit, saving }) {
   async function remove() {
     let token
     if (!(await submit(async () => (token = await deleteTransaction(tx.id))))) return
-    showToast({ text: 'Deleted', undo: () => undoDelete(token) })
+    showToast({ text: 'Deleted', act: 'startled', undo: () => undoDelete(token) })
     onDone()
   }
   return <Button look="danger" className="w-full" disabled={saving} onClick={remove}>Delete</Button>
@@ -123,7 +123,10 @@ function RecordForm({ tx, buyFrom, onClose }) {
     })
     if (!saved) return
     const goalName = goals.find((g) => g.id === goalId)?.name
-    showToast({ text: !tx && isGoalMove ? `Saved. You set aside ${money(price.value)} for ${goalName}.` : 'Saved' })
+    showToast({
+      text: !tx && isGoalMove ? `Saved. You set aside ${money(price.value)} for ${goalName}.` : 'Saved',
+      act: !tx && (isGoalMove || (payday && isPayday)) ? 'party' : 'cheer',
+    })
     onClose()
   }
 
