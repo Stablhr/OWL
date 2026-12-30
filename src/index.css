@@ -100,3 +100,21 @@
     transform: scale(1.012, 0.982);
   }
 }
+
+/* The forest at dusk. Without these, the drawing uses its daylight colors. */
+[data-theme='dark'] .forest {
+  --scene-sky: #2b3f5c;
+  --scene-glow: #45587a;
+  --scene-sun: #7d86a3;
+  --scene-far: #33506a;
+  --scene-hill: #3d6b4c;
+  --scene-ground: #2a5239;
+  --scene-path: #a08a63;
+  --scene-fern: #2f5a3c;
+  --scene-leaf: #26503a;
+  --scene-leaf-dark: #1b3e2c;
+  --scene-leaf-deep: #122c20;
+  --tree-dark: #2f6140;
+  --tree-mid: #447a48;
+  --tree-light: #6a9a50;
+}
