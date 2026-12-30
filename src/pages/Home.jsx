@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { backupDue } from '../data/backup.js'
 import { saveSettings } from '../data/settings.js'
 import ForestScene from '../forest/ForestScene.jsx'
+import QuestCard from '../forest/QuestCard.jsx'
 import { linesFor } from '../forest/speech.js'
 import { byPriority } from '../forest/trees.js'
 import BalanceForm from '../forms/BalanceForm.jsx'
+import { PayBillSheet } from '../forms/BillSheets.jsx'
+import BudgetForm from '../forms/BudgetForm.jsx'
 import GoalForm from '../forms/GoalForm.jsx'
+import GoalMoveForm from '../forms/GoalMoveForm.jsx'
 import TransactionForm from '../forms/TransactionForm.jsx'
 import { budgetUsage, homeBudget } from '../money/budgets.js'
 import { addDays, periodRange } from '../money/dates.js'
@@ -39,6 +43,7 @@ export default function Home() {
   const money = useMoney()
   const today = useToday()
   const part = usePartOfDay()
+  const navigate = useNavigate()
   const [sheet, setSheet] = useState(null)
   const [received, setReceived] = useState(null)
   const { transactions, goals, bills, budgets, paydays, settings } = data
@@ -57,6 +62,24 @@ export default function Home() {
     shortfall: result?.amount < 0,
     budgetLevel: budget?.level,
   })
+
+  // Each quest opens what completes it.
+  const start = ({ kind, id, dueDate }) => ({
+    record: () => setSheet({ add: true }),
+    payday: () => document.getElementById('payday').focus(),
+    bill: () => setSheet({ pay: bills.find((b) => b.id === id), dueDate }),
+    start: () => setSheet({ balance: true }),
+    check: () => setSheet({ balance: true }),
+    plant: () => setSheet({ plant: true }),
+    water: () => {
+      const goal = goals.find((g) => g.id === id && g.status === 'active')
+      if (goal) setSheet({ water: goal })
+      else navigate('/goals')
+    },
+    backup: () => navigate('/settings#backup'),
+    budget: () => setSheet({ budget: true }),
+  })[kind]()
+  const close = () => setSheet(null)
 
   return (
     <div className="space-y-4">
@@ -86,6 +109,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <QuestCard quests={data.forest.quests} points={data.forest.points.today} today={today} onStart={start} />
 
       <section aria-label="Overview" className="divide-y divide-soft overflow-hidden rounded-2xl bg-card">
         <Line to="/transactions" label={`In ${periodName}`} value={money(totals.income)} />
@@ -133,9 +158,12 @@ export default function Home() {
         </section>
       )}
 
-      {sheet?.plant && <GoalForm onClose={() => setSheet(null)} />}
-      {sheet?.balance && <BalanceForm onClose={() => setSheet(null)} />}
-      {sheet?.tx && <TransactionForm tx={sheet.tx} onClose={() => setSheet(null)} />}
+      {sheet?.plant && <GoalForm onClose={close} />}
+      {sheet?.balance && <BalanceForm onClose={close} />}
+      {(sheet?.tx || sheet?.add) && <TransactionForm tx={sheet.tx} onClose={close} />}
+      {sheet?.pay && <PayBillSheet bill={sheet.pay} dueDate={sheet.dueDate} onClose={close} />}
+      {sheet?.water && <GoalMoveForm goal={sheet.water} adding onClose={close} />}
+      {sheet?.budget && <BudgetForm onClose={close} />}
     </div>
   )
 }

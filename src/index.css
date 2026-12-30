@@ -226,6 +226,27 @@
     transform: scaleX(0.55);
   }
 }
+/* The points that rise from Diggy. Seen only while they move, because the message says them too. */
+.points-rise {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: #e7a83e;
+  color: #173b2a;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .points-rise {
+    animation: points-rise 1.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@keyframes points-rise {
+  from { opacity: 0; transform: translate(-50%, 0.5rem) scale(0.9); }
+  20%, 70% { opacity: 1; }
+  to { opacity: 0; transform: translate(-50%, -2.25rem); }
+}
 @keyframes firefly-glow {
   to {
     opacity: 0.3;
