@@ -13,6 +13,7 @@ export const saveGoal = ({ id, ...fields }) =>
     if (!goal) throw new OwlError('not_found')
     const next = { ...goal, ...fields, updatedAt: now }
     next.name = cleanName(next.name)
+    if (next.status === 'completed') next.completedAt ??= now
     if (next.target !== null) assertAmount(next.target)
     if (next.targetDate !== null) assertDate(next.targetDate)
     await db.goals.put(next)

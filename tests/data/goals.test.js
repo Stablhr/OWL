@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { setBudget } from '../../src/data/budgets.js'
 import { db } from '../../src/data/db.js'
 import {
@@ -135,4 +135,15 @@ test('money cannot go to a goal deleted in another window', async () => {
   await deleteGoal(goalId)
   await expect(add(100)).rejects.toThrow('not_found')
   expect(await reserved()).toBe(0)
+})
+
+test('completing a goal records when, once', async () => {
+  const id = await saveGoal({ name: 'Trip' })
+  await saveGoal({ id, status: 'completed' })
+  const first = (await db.goals.get(id)).completedAt
+  expect(first).toBeGreaterThan(0)
+  vi.setSystemTime(Date.now() + 60_000)
+  await saveGoal({ id, status: 'active' })
+  await saveGoal({ id, status: 'completed' })
+  expect((await db.goals.get(id)).completedAt).toBe(first)
 })
