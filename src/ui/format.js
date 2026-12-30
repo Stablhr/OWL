@@ -3,6 +3,7 @@ const inUtc = (day, options) =>
 
 export const formatDay = (day) => inUtc(day, { month: 'short', day: 'numeric' })
 export const formatLongDay = (day) => inUtc(day, { weekday: 'long', month: 'long', day: 'numeric' })
+export const formatWeekday = (day) => inUtc(day, { weekday: 'long' })
 export const formatFullDay = (day) => inUtc(day, { month: 'short', day: 'numeric', year: 'numeric' })
 
 export const labelOf = (id) => (id ? (id[0].toUpperCase() + id.slice(1)).replaceAll('_', ' ') : '')
