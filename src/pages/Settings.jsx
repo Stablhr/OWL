@@ -9,6 +9,7 @@ import RestoreSheet from '../forms/RestoreSheet.jsx'
 import { localDate } from '../money/dates.js'
 import { cashBalance } from '../money/ledger.js'
 import { nextPayday } from '../money/schedule.js'
+import AppearanceChoices from '../ui/AppearanceChoices.jsx'
 import Button from '../ui/Button.jsx'
 import Choices from '../ui/Choices.jsx'
 import { CURRENCIES } from '../ui/currencies.js'
@@ -24,7 +25,6 @@ import { showToast } from '../ui/Toast.jsx'
 import { useSubmit } from '../ui/useSubmit.js'
 import { useToday } from '../ui/useToday.js'
 
-const THEMES = [{ id: 'system', label: 'Same as device' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]
 const DIGGY = [{ id: 'moves', label: 'Moves around' }, { id: 'still', label: 'Still' }]
 const STORAGE = {
   granted: 'Your browser has agreed to keep these records.',
@@ -165,7 +165,7 @@ export default function Settings() {
         </Section>
 
         <Section title="Appearance">
-          <Choices legend="Theme" name="theme" options={THEMES} value={settings.theme} onChange={(theme) => change({ theme })} />
+          <AppearanceChoices value={settings.theme} onChange={(theme) => change({ theme })} />
           <Choices legend="Diggy" name="diggy" options={DIGGY} value={settings.diggyMoves ? 'moves' : 'still'} onChange={(id) => change({ diggyMoves: id === 'moves' })} />
         </Section>
 

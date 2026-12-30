@@ -53,9 +53,9 @@ const Tuft = () => (
 
 const mirror = 'matrix(-1 0 0 1 200 0)'
 
-// Diggy. `mood` is his face between reactions; `greets` makes him wave when he appears.
-export default function Owl({ mood = 'resting', size = 120, className = '', greets = true }) {
-  const still = !useOwl().settings.diggyMoves
+// Diggy. `mood` is his face between reactions; `greets` makes him wave when he appears; `still` is for small pictures of him.
+export default function Owl({ mood = 'resting', size = 120, className = '', greets = true, still: kept = false }) {
+  const still = !useOwl().settings.diggyMoves || kept
   const { svg, act } = useActor({ still, greets })
   const face = ACTS[act]?.face ?? mood
   const raised = face === 'happy'

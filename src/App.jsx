@@ -15,6 +15,7 @@ import TransactionForm from './forms/TransactionForm.jsx'
 import Button from './ui/Button.jsx'
 import { OwlData, useOwlQuery } from './ui/owlData.js'
 import Shell from './ui/Shell.jsx'
+import { useSky } from './ui/sky.js'
 import { useToday } from './ui/useToday.js'
 
 class ErrorScreen extends Component {
@@ -35,27 +36,13 @@ class ErrorScreen extends Component {
   }
 }
 
-function useTheme(theme) {
-  useEffect(() => {
-    if (!theme) return
-    const dark = matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => {
-      const isDark = theme === 'dark' || (theme === 'system' && dark.matches)
-      document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
-    }
-    apply()
-    dark.addEventListener('change', apply)
-    return () => dark.removeEventListener('change', apply)
-  }, [theme])
-}
-
 const Onboarded = ({ yes }) => (yes ? <Outlet /> : <Navigate to="/welcome" replace />)
 
 function Pages() {
   const data = useOwlQuery()
   useDiggyWatching()
-  useTheme(data?.settings.theme)
   const onboarded = data?.settings.onboarded
+  useSky(data && (onboarded ? data.settings.theme : 'time'))
   // Asked once there are records, however they got here, and again on later visits if the browser said no.
   useEffect(() => {
     if (onboarded) keepStorage().catch(console.error)

@@ -20,10 +20,9 @@ import { useMoney, useOwl } from '../ui/owlData.js'
 import PaydayPrompt from '../ui/PaydayPrompt.jsx'
 import Progress from '../ui/Progress.jsx'
 import SafeToSpend from '../ui/SafeToSpend.jsx'
+import { usePartOfDay } from '../ui/sky.js'
 import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
-
-const greeting = (hour) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening')
 
 const Line = ({ to, label, value, children }) => (
   <Link to={to} className="block min-h-14 px-4 py-3 active:bg-soft">
@@ -39,6 +38,7 @@ export default function Home() {
   const data = useOwl()
   const money = useMoney()
   const today = useToday()
+  const part = usePartOfDay()
   const [sheet, setSheet] = useState(null)
   const [received, setReceived] = useState(null)
   const { transactions, goals, bills, budgets, paydays, settings } = data
@@ -61,7 +61,7 @@ export default function Home() {
   return (
     <div className="space-y-4">
       <ForestScene
-        greeting={`${greeting(new Date().getHours())}${settings.nickname && `, ${settings.nickname}`}`}
+        greeting={`Good ${part}${settings.nickname && `, ${settings.nickname}`}`}
         lines={linesFor(data, { ...data.forest, money })} mood={mood} onPlant={() => setSheet({ plant: true })}
       />
 

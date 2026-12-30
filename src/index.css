@@ -101,19 +101,51 @@
   }
 }
 
-/* The forest at dusk. Without these, the drawing uses its daylight colors. */
-[data-theme='dark'] .forest {
-  --scene-sky: #2b3f5c;
-  --scene-glow: #45587a;
-  --scene-sun: #7d86a3;
-  --scene-far: #33506a;
-  --scene-hill: #3d6b4c;
-  --scene-ground: #2a5239;
-  --scene-path: #a08a63;
-  --scene-fern: #2f5a3c;
-  --scene-leaf: #26503a;
-  --scene-leaf-dark: #1b3e2c;
-  --scene-leaf-deep: #122c20;
+/* The forest through the day. Set on the page, and on the small pictures in Settings. */
+[data-sky='morning'] {
+  --scene-sky: #bfe3dc;
+  --scene-glow: #dcf0dd;
+  --scene-sun: #fff4c2;
+  --scene-far: #a9d0ae;
+  --scene-hill: #9cc873;
+  --scene-ground: #6fa653;
+  --scene-path: #f0ddaa;
+  --scene-fern: #5c9a5e;
+  --scene-leaf: #4a8a58;
+  --scene-leaf-dark: #2f6b4a;
+  --scene-leaf-deep: #24563d;
+  --tree-dark: #4c7a35;
+  --tree-mid: #6e963d;
+  --tree-light: #a3bd4a;
+}
+[data-sky='afternoon'] {
+  --scene-sky: #f0b45c;
+  --scene-glow: #f6cb7c;
+  --scene-sun: #ffe9a8;
+  --scene-far: #d6b257;
+  --scene-hill: #a9a746;
+  --scene-ground: #6f8a3a;
+  --scene-path: #eccb85;
+  --scene-fern: #5f7f3a;
+  --scene-leaf: #4d7038;
+  --scene-leaf-dark: #355a34;
+  --scene-leaf-deep: #26472d;
+  --tree-dark: #4c7a35;
+  --tree-mid: #6e963d;
+  --tree-light: #a3bd4a;
+}
+[data-sky='evening'] {
+  --scene-sky: #1f3350;
+  --scene-glow: #2f4768;
+  --scene-sun: #8f9bc0;
+  --scene-far: #284a5c;
+  --scene-hill: #2f5c46;
+  --scene-ground: #214a35;
+  --scene-path: #8b7a5c;
+  --scene-fern: #285039;
+  --scene-leaf: #1f4634;
+  --scene-leaf-dark: #173728;
+  --scene-leaf-deep: #0e251b;
   --tree-dark: #2f6140;
   --tree-mid: #447a48;
   --tree-light: #6a9a50;
