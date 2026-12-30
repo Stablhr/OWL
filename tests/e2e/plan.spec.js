@@ -1,0 +1,78 @@
+import { test, expect } from '@playwright/test'
+import { example, open, tx } from './helpers.js'
+
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const bill = (page) => page.getByRole('article', { name: 'Internet' })
+const bills = (page, data = example()) => open(page, { ...data, path: '/plan?tab=bills' })
+
+test('pay a bill', async ({ page }) => {
+  await bills(page)
+  await expect(bill(page)).toContainText('due Jan 10')
+  await bill(page).getByRole('button', { name: 'Paid' }).click()
+  await page.getByLabel('Amount paid').fill('4600')
+  await button(page, 'Save').dblclick()
+  await expect(bill(page)).toContainText('due Feb 10')
+  await page.getByRole('link', { name: 'Home' }).click()
+  await expect(page.getByTestId('safe-to-spend')).toHaveText('₱4,400')
+})
+
+test('skip and stop a bill', async ({ page }) => {
+  await bills(page)
+  await bill(page).getByRole('button', { name: 'Skip this one' }).click()
+  await expect(bill(page)).toContainText('due Feb 10')
+  await bill(page).getByRole('button', { name: 'Edit' }).click()
+  await button(page, 'Stop this bill').click()
+  await expect(bill(page)).toHaveCount(0)
+})
+
+test('changing the date keeps what is overdue', async ({ page }) => {
+  const data = example()
+  data.bills[0].schedules[0] = { kind: 'monthly', anchor: '2027-01-02', days: [2], until: null }
+  await bills(page, data)
+  await expect(bill(page)).toContainText('was due Jan 2')
+  await bill(page).getByRole('button', { name: 'Edit' }).click()
+  await page.getByText('Change when it is due').click()
+  await page.getByLabel('Next due date').fill('2027-01-20')
+  await button(page, 'Save new dates').click()
+  await expect(bill(page)).toContainText('was due Jan 2')
+  await expect(bill(page)).toContainText('then Jan 20')
+})
+
+test('add and rename a bill', async ({ page }) => {
+  await bills(page, {})
+  await button(page, 'Add a bill').click()
+  await page.getByLabel('Bill name').fill('Water')
+  await page.getByLabel('Usual amount').fill('800')
+  await page.getByLabel('Next due date').fill('2027-01-12')
+  await button(page, 'Save').click()
+  await page.getByRole('article', { name: 'Water' }).getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel('Bill name').fill('Maynilad')
+  await button(page, 'Save').click()
+  await expect(page.getByRole('article', { name: 'Maynilad' })).toContainText('₱800')
+})
+
+test('a budget says what is left, for when, and what to do', async ({ page }) => {
+  const data = example()
+  data.transactions.push(tx('expense', 80000, { checkId: 'c1', category: 'food' }))
+  await open(page, { ...data, path: '/plan' })
+  await button(page, 'Add a budget').click()
+  await page.getByLabel('Budget for').selectOption('food')
+  await page.getByLabel('Limit each month').fill('1000')
+  await button(page, 'Save').click()
+  const food = page.getByRole('article', { name: 'Food' })
+  await expect(food).toContainText('₱800 of ₱1,000')
+  await expect(food).toContainText('80% used')
+  await expect(food).toContainText('Nearly used. ₱200 left until Jan 31')
+  await expect(food.getByRole('link', { name: 'Review Food spending' })).toBeVisible()
+  await food.getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel('Limit each month').fill('700')
+  await button(page, 'Save').click()
+  await expect(food).toContainText('₱100 over')
+  await food.getByRole('link', { name: 'Review Food spending' }).click()
+  await expect(page.getByLabel('Category')).toHaveValue('food')
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  await page.goBack()
+  await food.getByRole('button', { name: 'Edit' }).click()
+  await button(page, 'Remove budget').click()
+  await expect(food).toHaveCount(0)
+})
