@@ -118,3 +118,48 @@
   --tree-mid: #447a48;
   --tree-light: #6a9a50;
 }
+
+/* A light edge around the dark outline, so it shows on every part of the drawing. */
+.forest :focus-visible {
+  outline-color: #173b2a;
+  box-shadow: 0 0 0 7px #fff4da;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forest:not([data-still]) .sway {
+    animation: sway 5s ease-in-out infinite alternate;
+    transform-box: view-box;
+    transform-origin: 50% 97%;
+  }
+  .forest a:nth-of-type(even) .sway {
+    animation-duration: 6.5s;
+  }
+  .forest:not([data-still]) .flutter {
+    animation: flutter 700ms ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .forest:not([data-still]) .glimmer {
+    animation: glimmer 2.4s ease-in-out infinite alternate;
+  }
+}
+.forest[data-paused] * {
+  animation-play-state: paused !important;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes flutter {
+  to {
+    transform: scaleX(0.55);
+  }
+}
+@keyframes glimmer {
+  to {
+    opacity: 0.25;
+  }
+}

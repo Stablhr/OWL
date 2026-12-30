@@ -46,11 +46,11 @@ export default function Shell({ AddForm }) {
       </nav>
       <main
         id="main" tabIndex={-1}
-        className="relative mx-auto max-w-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-8 md:pb-12"
+        className="group/main relative mx-auto max-w-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-8 md:pb-12"
       >
         <NavLink
           to="/settings" aria-label="Settings"
-          className="absolute z-2 top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet aria-[current=page]:hidden md:top-8 md:right-7"
+          className="absolute z-2 top-[max(1rem,env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-xl text-quiet group-has-[.forest]/main:bg-[#fff4da] group-has-[.forest]/main:text-[#173b2a] group-has-[.forest]/main:ring-2 group-has-[.forest]/main:ring-[#8a5a44] aria-[current=page]:hidden md:top-8 md:right-7 md:group-has-[.forest]/main:top-11 md:group-has-[.forest]/main:right-11"
         >
           <Settings aria-hidden />
         </NavLink>

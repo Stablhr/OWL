@@ -1,7 +1,12 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import PetDiggy from '../owl/PetDiggy.jsx'
+import { formatDay, formatLongDay } from '../ui/format.js'
 import JungleScene from '../ui/JungleScene.jsx'
+import { useMoney, useOwl } from '../ui/owlData.js'
 import Tree from './Tree.jsx'
 
-export const plate = 'rounded-2xl bg-[#fff4da] text-[#173b2a] ring-2 ring-[#8a5a44]'
+const plate = 'rounded-2xl bg-[#fff4da] text-[#173b2a] ring-2 ring-[#8a5a44]'
 
 // Where trees stand, as the share of the width at their middle. Diggy keeps the space around 64%.
 const PLACES = [[], [18], [15, 88], [14, 37, 88]]
@@ -74,30 +79,104 @@ const Lantern = ({ paid }) => (
   </svg>
 )
 
-// Diggy's clearing. Everything here is drawn from the person's own records.
-export default function ForestScene({ level, trees, moreTrees, grove, lanterns, children }) {
+function LevelPlate({ level }) {
   return (
-    <div className="forest relative isolate min-h-88 overflow-hidden">
-      <JungleScene className="absolute inset-0 -z-1 size-full">{ADDITIONS.filter(([from]) => level >= from).map(([, drawing]) => drawing)}</JungleScene>
-      {/* A stage of one width, so the things people own line up with the drawing on every screen. */}
-      <div className="absolute inset-y-0 left-1/2 w-full max-w-98 -translate-x-1/2">
-        {grove.slice(0, 5).map((tree, i) => (
-          <span key={tree.id} className="absolute bottom-[39%] -z-1 -translate-x-1/2" style={{ left: `${GROVE[i]}%` }}><Tree stage={5} golden={tree.golden} flowers={tree.flowers} size={40} /></span>
-        ))}
-        {lanterns.length > 0 && (
-          <div aria-hidden className="absolute top-27 right-3 flex gap-1.5 border-t-3 border-[#6b4438] px-2">
-            {lanterns.map((lantern) => <Lantern key={lantern.billId + lantern.dueDate} paid={lantern.paid} />)}
-          </div>
-        )}
-        {trees.map((tree, i) => (
-          <div key={tree.id} className="absolute bottom-14 flex w-[23%] max-w-32 -translate-x-1/2 flex-col items-center" style={{ left: `${PLACES[trees.length][i]}%` }}>
-            <Tree {...tree} size="100%" className="-mb-1 h-auto w-full max-w-26" />
-            <span className="max-w-full truncate rounded-lg bg-[#fff4da] px-1.5 text-[0.8125rem] font-bold text-[#173b2a] ring-2 ring-[#8a5a44]">{tree.name}</span>
-          </div>
-        ))}
-        {moreTrees > 0 && <span className="absolute bottom-7 left-[88%] -translate-x-1/2 rounded-lg bg-[#fff4da] px-1.5 text-[0.8125rem] whitespace-nowrap font-bold text-[#173b2a] ring-2 ring-[#8a5a44]">and {moreTrees} more</span>}
-        {children}
+    <div className={`${plate} flex max-w-[calc(100%-3.5rem)] items-center gap-2 self-start py-1 pr-3 pl-1.5`}>
+      <b aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-gold">{level.number}</b>
+      <div className="min-w-0 text-sm leading-snug font-bold">
+        <span className="sr-only">Level {level.number}, </span>{level.name}
+        <span className="sr-only">. {level.into} of {level.needed} points to the next level.</span>
+        <span aria-hidden className="mt-0.5 block h-2 w-28 max-w-full overflow-hidden rounded-full bg-[#dbe0c2]">
+          <span className="block h-full origin-left bg-leaf" style={{ transform: `scaleX(${level.into / level.needed})` }} />
+        </span>
       </div>
     </div>
+  )
+}
+
+const sign = 'max-w-full truncate rounded-lg bg-[#fff4da] px-1.5 text-[0.8125rem] font-bold text-[#173b2a] ring-2 ring-[#8a5a44]'
+
+const treeName = ({ name, percent, balance, target }, money) =>
+  `${name} tree, ${target ? `${percent} percent, ${money(balance)} of ${money(target)}` : `${money(balance)} saved`}`
+
+// Diggy's clearing. Everything here is drawn from the person's own records.
+export default function ForestScene({ greeting, lines, mood, onPlant }) {
+  const { forest, settings } = useOwl()
+  const { level, trees, moreTrees, grove, lanterns } = forest
+  const money = useMoney()
+  const scene = useRef(null)
+  // Something more urgent starts Diggy from his first line again.
+  const [tapped, setTapped] = useState({ first: null, count: 0 })
+  const [said, setSaid] = useState('')
+  const count = tapped.first === lines[0] ? tapped.count : 0
+  const line = lines[count % lines.length]
+
+  // Nothing moves while it is off screen, to save the battery.
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => scene.current?.toggleAttribute('data-paused', !entry.isIntersecting))
+    watcher.observe(scene.current)
+    return () => watcher.disconnect()
+  }, [])
+
+  function nextLine() {
+    setTapped({ first: lines[0], count: count + 1 })
+    setSaid(lines[(count + 1) % lines.length] ?? '')
+  }
+
+  return (
+    <section
+      ref={scene} aria-label="Your forest" data-still={settings.diggyMoves ? undefined : ''}
+      className="forest relative isolate -mx-4 -mt-[max(1rem,env(safe-area-inset-top))] overflow-hidden pt-[env(safe-area-inset-top)] md:mx-0 md:mt-0 md:rounded-3xl"
+    >
+      <JungleScene className="absolute inset-0 -z-1 size-full">{ADDITIONS.filter(([from]) => level.number >= from).map(([, drawing]) => drawing)}</JungleScene>
+      {/* A stage of one width, so the things people own line up with the drawing on every screen. It grows with the text. */}
+      <div className="relative mx-auto flex min-h-94 max-w-98 flex-col gap-2 px-3 pt-3 pb-44">
+        {grove.slice(0, 5).map((tree, i) => (
+          <span key={tree.id} className="absolute bottom-36 -z-1 -translate-x-1/2" style={{ left: `${GROVE[i]}%` }}><Tree stage={5} golden={tree.golden} flowers={tree.flowers} size={40} /></span>
+        ))}
+
+        <LevelPlate level={level} />
+        <div className={`${plate} max-w-full self-start px-3 py-0.5`}>
+          <h1 className="font-display text-xl leading-snug font-medium break-words">{greeting}</h1>
+          <p className="text-sm leading-snug">{formatLongDay(forest.today)}</p>
+        </div>
+
+        {lanterns.length > 0 && (
+          <>
+            <div aria-hidden className="flex gap-1.5 self-end border-t-3 border-[#6b4438] px-2">
+              {lanterns.map((lantern) => <Lantern key={lantern.billId + lantern.dueDate} paid={lantern.paid} />)}
+            </div>
+            <ul aria-label="Bills this month" className="sr-only">
+              {lanterns.map(({ billId, name, dueDate, paid }) => <li key={billId + dueDate}>{name}, due {formatDay(dueDate)}, {paid ? 'paid' : 'not paid yet'}</li>)}
+            </ul>
+          </>
+        )}
+
+        {line && (
+          <p data-testid="speech" className="relative mt-auto -mr-1 w-44 max-w-full self-end rounded-2xl bg-white px-2.5 py-1.5 text-sm leading-tight font-semibold break-words text-[#173b2a] after:absolute after:-bottom-1.5 after:left-10 after:size-3 after:rotate-45 after:bg-white">
+            {line}
+          </p>
+        )}
+        <p role="status" className="sr-only">{said}</p>
+
+        {trees.map((tree, i) => (
+          <Link key={tree.id} to={`/goals#goal-${tree.id}`} aria-label={treeName(tree, money)} className="absolute bottom-13 flex w-[23%] -translate-x-1/2 flex-col items-center rounded-lg" style={{ left: `${PLACES[trees.length][i]}%` }}>
+            <Tree {...tree} size="100%" className="-mb-1 h-auto w-full" />
+            <span className={sign}>{tree.name}</span>
+          </Link>
+        ))}
+        {moreTrees > 0 && (
+          <Link to="/goals" className="absolute right-2 bottom-2 flex min-h-11 items-center whitespace-nowrap"><span className={sign}>and {moreTrees} more</span></Link>
+        )}
+        {trees.length === 0 && (
+          <button type="button" onClick={onPlant} className="absolute bottom-13 left-[22%] flex w-[36%] -translate-x-1/2 flex-col items-center gap-1 rounded-lg">
+            <svg aria-hidden viewBox="0 0 80 30" className="w-20"><path d="M2 29 C12 6 68 6 78 29z" fill="#8a5a44" /><path d="M26 18 q14 -8 28 0" stroke="#5a3a2e" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>
+            <span className={`${sign} whitespace-normal`}>{grove.length ? 'Plant a new tree' : 'Plant your first tree'}</span>
+          </button>
+        )}
+
+        <PetDiggy mood={mood} size={96} onPet={nextLine} className="absolute bottom-14 left-[64%] w-[24%] -translate-x-1/2 [&_svg]:h-auto [&_svg]:w-full" />
+      </div>
+    </section>
   )
 }

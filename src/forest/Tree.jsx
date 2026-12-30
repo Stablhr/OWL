@@ -27,15 +27,15 @@ export default function Tree({ stage, golden = false, flowers = false, size = 84
   const y = 136 - trunk - r * 0.4
   const Growth = flowers ? Blossom : Fruit
   return (
-    <svg aria-hidden viewBox="0 0 120 140" width={size} height={typeof size === 'number' ? (size * 140) / 120 : undefined} overflow="visible" className={className}>
+    <svg aria-hidden data-stage={stage} viewBox="0 0 120 140" width={size} height={typeof size === 'number' ? (size * 140) / 120 : undefined} overflow="visible" className={className}>
       <ellipse cx="60" cy="136" rx={stage ? 10 + r * 0.5 : 16} ry="5" fill="#173b2a" opacity=".22" />
       {stage === 0 ? (
-        <g className="sway" transform="translate(60 137) scale(1.35) translate(-60 -137)">
+        <g transform="translate(60 137) scale(1.35) translate(-60 -137)"><g className="sway">
           <path d="M44 137 q16 -13 32 0z" fill={BARK} />
           <path d="M60 131 C59 122 60 116 60 108" stroke="#b7c94a" strokeWidth="4" fill="none" strokeLinecap="round" />
           <path d="M60 114 C44 114 37 104 37 95 C51 94 60 102 60 114z" fill="#b7c94a" stroke="#4c7a35" strokeWidth="1.5" />
           <path d="M60 110 C60 97 70 89 84 90 C84 102 75 110 60 110z" fill="#d3e07a" stroke="#4c7a35" strokeWidth="1.5" />
-        </g>
+        </g></g>
       ) : (
         <>
           <path d={`M${60 - r * 0.24} 137 Q${60 - r * 0.1} ${136 - trunk * 0.5} ${60 - r * 0.12} ${y} H${60 + r * 0.12} Q${60 + r * 0.1} ${136 - trunk * 0.5} ${60 + r * 0.24} 137z`} fill={BARK} />
