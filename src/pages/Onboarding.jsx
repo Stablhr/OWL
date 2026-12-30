@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Fireflies from '../forest/Fireflies.jsx'
 import BillForm from '../forms/BillForm.jsx'
 import RestoreSheet from '../forms/RestoreSheet.jsx'
 import PayFields, { NO_PAY, readPay } from '../forms/PayFields.jsx'
@@ -21,12 +22,14 @@ const EMPTY = {
   money: { cash: '', savings: '' },
   pay: { ...NO_PAY, usualPay: '', includedToday: null },
 }
+const GREETING = -1
 const STEPS = ['names', 'money', 'pay', 'bills']
 
 export default function Onboarding() {
   const today = useToday()
-  const [installing, setInstalling] = useState(shouldSuggestInstall)
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(GREETING)
+  const [adviseInstall, setAdviseInstall] = useState(shouldSuggestInstall)
+  const [installFor, setInstallFor] = useState(null) // what to do after the install advice
   const [form, setForm] = useState(EMPTY)
   const [restoring, setRestoring] = useState(false)
   const [bills, setBills] = useState([])
@@ -34,10 +37,11 @@ export default function Onboarding() {
   const [errors, setErrors] = useState({})
   const { submit, saving, error } = useSubmit()
   const heading = useRef(null)
+  const moved = useRef(false)
 
   useEffect(() => {
-    if (step) heading.current?.focus()
-  }, [step])
+    if (moved.current) heading.current?.focus()
+  }, [step, installFor])
 
   const name = STEPS[step]
   const { names, money, pay } = form
@@ -47,8 +51,21 @@ export default function Onboarding() {
   const isPayday = paydaySchedule?.anchor === today
 
   function go(to) {
+    moved.current = true
     setErrors({})
     setStep(to)
+  }
+
+  // An installed app keeps its own records, so on an iPhone installing comes before anything is entered.
+  function begin(action) {
+    moved.current = true
+    if (adviseInstall) setInstallFor(() => action)
+    else action()
+  }
+  function skipInstall() {
+    setAdviseInstall(false)
+    setInstallFor(null)
+    installFor()
   }
 
   function check() {
@@ -92,23 +109,38 @@ export default function Onboarding() {
     <h1 ref={heading} tabIndex={-1} className="font-display text-3xl font-medium outline-none">{children}</h1>
   )
 
+  const greeting = step === GREETING && !installFor
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col bg-card pb-[env(safe-area-inset-bottom)] sm:my-8 sm:min-h-[44rem] sm:overflow-hidden sm:rounded-3xl">
-      <div className="relative h-32 shrink-0">
-        <JungleScene className="absolute inset-0 size-full" />
-        <PetDiggy mood="thinking" size={96} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col bg-card pb-[env(safe-area-inset-bottom)] sm:my-8 sm:min-h-[45rem] sm:overflow-hidden sm:rounded-3xl">
+      <div className={`forest relative isolate flex shrink-0 flex-col items-center justify-end overflow-hidden ${greeting ? 'grow pt-2 pb-5' : 'h-36'}`}>
+        <JungleScene className="absolute inset-0 -z-1 size-full">{greeting ? <></> : undefined}</JungleScene>
+        <Fireflies />
+        <PetDiggy
+          key={greeting} mood={greeting ? 'happy' : 'thinking'}
+          className={`${greeting ? 'w-[min(280px,46dvh)]' : 'w-32'} [&_svg]:h-auto [&_svg]:w-full`}
+        />
       </div>
       {/* Each step fills the same space, with its buttons at the bottom, so nothing jumps between steps. */}
-      <div className="flex flex-1 flex-col gap-5 p-5">
-        {installing ? <InstallStep onSkip={() => setInstalling(false)} /> : (
+      <div className={`relative flex flex-col gap-5 p-5 ${greeting ? '-mt-5 rounded-t-3xl bg-card' : 'flex-1'}`}>
+        {greeting ? (
+          <>
+            {title("Hoot! I'm Diggy.")}
+            <p>Tell me when you save or spend. I'll tell you what is safe to use until payday.</p>
+            <div className="space-y-1">
+              <Button className="w-full" onClick={() => begin(() => go(0))}>Let's start</Button>
+              <Button look="quiet" className="w-full" onClick={() => begin(() => setRestoring(true))}>I have a backup file</Button>
+            </div>
+          </>
+        ) : installFor ? <InstallStep heading={heading} onSkip={skipInstall} /> : (
           <>
             <p className="text-sm text-quiet">Step {step + 1} of {STEPS.length}</p>
             {name !== 'bills' && (
               <form onSubmit={next} noValidate className="flex flex-1 flex-col gap-4">
                 {name === 'names' && (
                   <>
-                    {title("Hello, I'm Diggy")}
-                    <p>I help you see what is safe to spend. Everything you enter stays on this device.</p>
+                    {title('About you')}
+                    <p>Everything you enter stays on this device.</p>
                     <Field label="What should we call you?" hint="Optional" autoComplete="nickname" maxLength={40} value={names.nickname} onChange={(e) => set('names', { nickname: e.target.value })} />
                     <Field as="select" label="Currency" disabled={bills.length > 0} hint={bills.length > 0 ? 'Remove the bills you added to change this.' : undefined} value={currency} onChange={(e) => set('names', { currency: e.target.value })}>
                       {CURRENCIES.map((code) => <option key={code}>{code}</option>)}
@@ -178,8 +210,7 @@ export default function Onboarding() {
               </div>
             )}
             <div className="flex justify-between">
-              {step === 0 && <Button look="quiet" onClick={() => setRestoring(true)}>I have a backup file</Button>}
-              {step > 0 && <Button look="quiet" onClick={() => go(step - 1)}>Back</Button>}
+              <Button look="quiet" onClick={() => go(step - 1)}>Back</Button>
               {name !== 'bills' && (
                 <Button look="quiet" className="ml-auto" onClick={() => {
                   setForm({ ...form, [name]: name === 'names' ? { ...EMPTY.names, currency } : EMPTY[name] })

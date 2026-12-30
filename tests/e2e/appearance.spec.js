@@ -12,6 +12,7 @@ test('someone new gets Time of day, on the first screen and after setup', async 
   await page.clock.install({ time: new Date(at('20:00')) })
   await page.goto('/')
   await looks(page, 'dark', 'evening')
+  await button(page, "Let's start").click()
   if (info.project.name === 'iphone') await button(page, 'Continue without installing').click()
   for (let i = 0; i < 3; i++) await button(page, 'Skip this step').click()
   await button(page, 'Finish').click()

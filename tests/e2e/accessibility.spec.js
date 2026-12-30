@@ -43,11 +43,14 @@ for (const theme of ['light', 'dark']) {
   test(`no accessibility errors: onboarding, ${theme}`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: theme })
     await page.goto('/')
+    await expect(button(page, "Let's start")).toBeVisible()
+    await scan(page)
+    await button(page, "Let's start").click()
     if (info.project.name === 'iphone') {
       await scan(page)
       await button(page, 'Continue without installing').click()
     }
-    await expect(button(page, 'I have a backup file')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible()
     await scan(page)
   })
 }

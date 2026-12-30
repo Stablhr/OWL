@@ -27,8 +27,8 @@ test('export, reset, then restore on a fresh start', async ({ page }, info) => {
   await erase.click()
   await expect(page).toHaveURL('/welcome')
 
-  if (info.project.name === 'iphone') await button(page, 'Continue without installing').click()
   await button(page, 'I have a backup file').click()
+  if (info.project.name === 'iphone') await button(page, 'Continue without installing').click()
   await choose(page, file)
   await expect(page.getByText('2 records, 1 goal, 1 bill and 0 budgets')).toBeVisible()
   await button(page, 'Restore this backup').click()
