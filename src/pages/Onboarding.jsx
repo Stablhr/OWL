@@ -1,3 +1,192 @@
+import { useEffect, useRef, useState } from 'react'
+import BillForm from '../forms/BillForm.jsx'
+import PayFields, { NO_PAY, readPay } from '../forms/PayFields.jsx'
+import { completeOnboarding } from '../data/onboarding.js'
+import { keepStorage } from '../data/storage.js'
+import { formatAmount } from '../money/amount.js'
+import Owl from '../owl/Owl.jsx'
+import InstallStep, { shouldSuggestInstall } from '../pwa/InstallStep.jsx'
+import Button from '../ui/Button.jsx'
+import Field from '../ui/Field.jsx'
+import { formatDay } from '../ui/format.js'
+import JungleScene from '../ui/JungleScene.jsx'
+import MoneyInput, { readAmount } from '../ui/MoneyInput.jsx'
+import { useSubmit } from '../ui/useSubmit.js'
+import { useToday } from '../ui/useToday.js'
+
+const CURRENCIES = ['PHP', 'USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'SGD', 'HKD', 'AED', 'SAR', 'INR', 'IDR', 'MYR', 'THB', 'VND', 'KRW']
+const EMPTY = {
+  names: { nickname: '', owlName: '', currency: 'PHP' },
+  money: { cash: '', savings: '' },
+  pay: { ...NO_PAY, usualPay: '', includedToday: null },
+}
+const STEPS = ['names', 'money', 'pay', 'bills']
+
 export default function Onboarding() {
-  return <main><h1>Welcome to OWL</h1></main>
+  const today = useToday()
+  const [installing, setInstalling] = useState(shouldSuggestInstall)
+  const [step, setStep] = useState(0)
+  const [form, setForm] = useState(EMPTY)
+  const [bills, setBills] = useState([])
+  const [addingBill, setAddingBill] = useState(false)
+  const [errors, setErrors] = useState({})
+  const { submit, saving, error } = useSubmit()
+  const heading = useRef(null)
+
+  useEffect(() => {
+    if (step) heading.current?.focus()
+  }, [step])
+
+  const name = STEPS[step]
+  const { names, money, pay } = form
+  const { currency } = names
+  const set = (part, changes) => setForm({ ...form, [part]: { ...form[part], ...changes } })
+  const paydaySchedule = pay.kind && readPay(pay, today).schedule
+  const isPayday = paydaySchedule?.anchor === today
+
+  function go(to) {
+    setErrors({})
+    setStep(to)
+  }
+
+  function check() {
+    if (name === 'money') {
+      const cash = readAmount(money.cash, currency, { optional: true, allowZero: true })
+      const savings = readAmount(money.savings, currency, { optional: true, allowZero: true })
+      const tooMuch = (savings.value ?? 0) > (cash.value ?? 0) && 'This is more than the money you have.'
+      return { cash: cash.error, savings: savings.error || (!cash.error && tooMuch) }
+    }
+    if (name === 'pay' && pay.kind) {
+      return {
+        pay: readPay(pay, today).error,
+        usualPay: readAmount(pay.usualPay, currency, { optional: true }).error,
+        included: isPayday && pay.includedToday === null && 'Choose one, so OWL counts this pay once.',
+      }
+    }
+    return {}
+  }
+
+  function next(e) {
+    e.preventDefault()
+    const found = check()
+    if (Object.values(found).some(Boolean)) setErrors(found)
+    else go(step + 1)
+  }
+
+  const finish = () =>
+    submit(async () => {
+      const amount = (text) => readAmount(text, currency, { optional: true, allowZero: true }).value
+      await completeOnboarding({
+        nickname: names.nickname.trim(), owlName: names.owlName.trim(), currency,
+        cash: amount(money.cash), savings: amount(money.savings), bills: bills.map(({ key, ...bill }) => bill),
+        pay: pay.kind
+          ? { schedule: readPay(pay, today).schedule, usualPay: amount(pay.usualPay), includedToday: isPayday && pay.includedToday }
+          : null,
+      })
+      keepStorage()
+    })
+
+  const title = (children) => (
+    <h1 ref={heading} tabIndex={-1} className="font-display text-3xl font-medium outline-none">{children}</h1>
+  )
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-lg bg-card pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:my-8 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl">
+      <div className={`relative ${step ? 'h-32' : 'h-56'}`}>
+        <JungleScene className="absolute inset-0 size-full" />
+        <Owl mood="thinking" size={step ? 84 : 140} className="absolute bottom-1 left-1/2 -translate-x-1/2" />
+      </div>
+      <div className="space-y-5 p-5">
+        {installing ? <InstallStep onSkip={() => setInstalling(false)} /> : (
+          <>
+            <p className="text-sm text-quiet">Step {step + 1} of {STEPS.length}</p>
+            {name !== 'bills' && (
+              <form onSubmit={next} noValidate className="space-y-4">
+                {name === 'names' && (
+                  <>
+                    {title("Hello, I'm your owl")}
+                    <p>I help you see what is safe to spend. Everything you enter stays on this device.</p>
+                    <Field label="What should we call you?" hint="Optional" autoComplete="nickname" maxLength={40} value={names.nickname} onChange={(e) => set('names', { nickname: e.target.value })} />
+                    <Field label="Name your owl" hint="Optional" autoComplete="off" maxLength={40} value={names.owlName} onChange={(e) => set('names', { owlName: e.target.value })} />
+                    <Field as="select" label="Currency" value={currency} onChange={(e) => set('names', { currency: e.target.value })}>
+                      {CURRENCIES.map((code) => <option key={code}>{code}</option>)}
+                    </Field>
+                  </>
+                )}
+                {name === 'money' && (
+                  <>
+                    {title("What do you have today?")}
+                    <p>Add up your cash, bank and e-wallet money, including savings.</p>
+                    <MoneyInput label="How much money do you have right now?" currency={currency} value={money.cash} error={errors.cash} onChange={(cash) => set('money', { cash })} />
+                    <MoneyInput label="How much of that is savings you want to keep apart?" hint="Optional. This becomes your first goal." currency={currency} value={money.savings} error={errors.savings} onChange={(savings) => set('money', { savings })} />
+                  </>
+                )}
+                {name === 'pay' && (
+                  <>
+                    {title("When does money come in?")}
+                    <p>Pay is only counted after you tell OWL it arrived.</p>
+                    <PayFields value={pay} from={today} error={errors.pay} onChange={(changes) => set('pay', changes)} />
+                    {pay.kind && <MoneyInput label="Usual amount" hint="Optional" currency={currency} value={pay.usualPay} error={errors.usualPay} onChange={(usualPay) => set('pay', { usualPay })} />}
+                    {isPayday && (
+                      <fieldset>
+                        <legend className="font-semibold">Today is a payday. Is this pay already in the amount you entered?</legend>
+                        {[[true, 'Yes, it is included'], [false, 'No, not yet']].map(([value, label]) => (
+                          <label key={label} className="flex min-h-11 items-center gap-3">
+                            <input type="radio" name="included" className="size-6 accent-(--action)" checked={pay.includedToday === value} onChange={() => set('pay', { includedToday: value })} />
+                            {label}
+                          </label>
+                        ))}
+                        {errors.included && <p role="alert" className="text-sm font-semibold text-alert">{errors.included}</p>}
+                      </fieldset>
+                    )}
+                  </>
+                )}
+                <Button type="submit" className="w-full">Continue</Button>
+              </form>
+            )}
+            {name === 'bills' && (
+              <>
+                {title("Which bills are coming up?")}
+                <p>OWL keeps this money out of what is safe to spend.</p>
+                {bills.length > 0 && (
+                  <ul className="divide-y divide-line">
+                    {bills.map((bill) => (
+                      <li key={bill.key} className="flex items-center justify-between gap-3 py-1">
+                        <span><b>{bill.name}</b>, {formatAmount(bill.amount, currency)}, due {formatDay(bill.schedule.anchor)}</span>
+                        <Button look="quiet" aria-label={`Remove ${bill.name}`} onClick={() => setBills(bills.filter((b) => b !== bill))}>Remove</Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {addingBill ? (
+                  <>
+                    <BillForm currency={currency} submitLabel="Add this bill" onSave={(bill) => {
+                      setBills([...bills, { ...bill, key: crypto.randomUUID() }])
+                      setAddingBill(false)
+                    }} />
+                    <Button look="quiet" className="w-full" onClick={() => setAddingBill(false)}>Cancel</Button>
+                  </>
+                ) : (
+                  <Button look="secondary" className="w-full" onClick={() => setAddingBill(true)}>
+                    {bills.length ? 'Add another bill' : 'Add a bill'}
+                  </Button>
+                )}
+                {error && <p role="alert" className="font-semibold text-alert">{error}</p>}
+                {!addingBill && <Button className="w-full" disabled={saving} onClick={finish}>Finish</Button>}
+              </>
+            )}
+            <div className="flex justify-between">
+              {step > 0 && <Button look="quiet" onClick={() => go(step - 1)}>Back</Button>}
+              {name !== 'bills' && (
+                <Button look="quiet" className="ml-auto" onClick={() => {
+                  setForm({ ...form, [name]: name === 'names' ? { ...EMPTY.names, currency } : EMPTY[name] })
+                  go(step + 1)
+                }}>Skip this step</Button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  )
 }

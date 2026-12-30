@@ -42,7 +42,7 @@ test('the date changes when midnight passes', async ({ page }) => {
 
 test('Add opens and closes by keyboard, and focus returns', async ({ page }) => {
   await open(page)
-  const add = page.getByRole('button', { name: 'Add' })
+  const add = page.getByRole('button', { name: 'Add', exact: true })
   await add.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'Add' })).toBeVisible()
