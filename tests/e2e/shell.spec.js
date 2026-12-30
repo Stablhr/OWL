@@ -111,3 +111,15 @@ test('a new user starts at the welcome page', async ({ page }) => {
   await page.goto('/goals')
   await expect(page).toHaveURL('/welcome')
 })
+
+test('a page opens at its top, and going back returns to where one was', async ({ page }) => {
+  await open(page, { path: '/transactions', transactions: Array.from({ length: 60 }, () => tx('expense', 100, { category: 'food' })) })
+  await expect(page.getByRole('listitem')).toHaveCount(60)
+  await page.evaluate(() => scrollTo(0, 1500))
+  await menu(page).getByRole('link', { name: 'Home' }).click()
+  await title(page, 'Good morning, Ana')
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await page.goBack()
+  await title(page, 'List')
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000)
+})

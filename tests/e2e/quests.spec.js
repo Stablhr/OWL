@@ -221,3 +221,27 @@ test('the celebration fits a small phone, and scrolls at 200% text', async ({ pa
   await expect(button(page, 'Keep growing')).toBeInViewport({ ratio: 1 })
   expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
 })
+
+test('Undo is still offered after a level up covered the message', async ({ page }) => {
+  await open(page, { ...example(), ...earned(45), settings: fresh })
+  await button(page, 'I spent nothing today').click()
+  await expect(button(page, 'Keep growing')).toBeVisible()
+  await page.clock.runFor(10_000) // reading the screen
+  await button(page, 'Keep growing').click()
+  await expect(message(page)).toHaveText('Nothing spent today. +10')
+  await button(page, 'Undo').click()
+  await expect(button(page, 'I spent nothing today')).toBeVisible()
+})
+
+test('finishing a quest by keyboard keeps the place on the page', async ({ page }) => {
+  await open(page, example())
+  await button(page, 'I spent nothing today').focus()
+  await page.keyboard.press('Enter')
+  await expect(button(page, "Done: Record today's spending")).toBeFocused()
+  await button(page, 'Water your Laptop tree').focus()
+  await page.keyboard.press('Enter')
+  await page.getByLabel('How much?').fill('10')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(button(page, 'Done: Water your Laptop tree')).toBeFocused()
+})

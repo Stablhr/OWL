@@ -1,6 +1,6 @@
 import { CalendarDays, House, Plus, Settings, Target, TreeDeciduous } from 'lucide-react'
-import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
+import { useLayoutEffect, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router'
 import Celebration from '../forest/Celebration.jsx'
 import Fireflies from '../forest/Fireflies.jsx'
 import UpdatePrompt from '../pwa/UpdatePrompt.jsx'
@@ -24,7 +24,12 @@ export default function Shell({ AddForm }) {
   const [adding, setAdding] = useState(false)
   const { diggyMoves } = useOwl().settings
   const [before, after] = [LINKS.slice(0, 2), LINKS.slice(2)]
-  const { pathname } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  const how = useNavigationType()
+  // A page opens at its top. Going back is left to the browser, which returns to where the person was.
+  useLayoutEffect(() => {
+    if (how !== 'POP' && !hash) scrollTo(0, 0)
+  }, [key, how, hash])
   const link = ({ label, icon: Icon, pages, className = '' }) => (
     <Link key={label} to={pages[0].to} aria-current={pages.some(({ to }) => to.split('?')[0] === pathname) ? 'page' : undefined} className={`${item} ${className}`}>
       <Icon aria-hidden className="size-6" />

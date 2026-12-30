@@ -13,6 +13,7 @@ export function showToast({ act = 'cheer', ...toast }) {
 }
 
 const TOGETHER = 1000
+const SECONDS = 6
 const stamp = () => ({ at: Date.now(), key: Math.random() })
 const allDone = ({ quests }) => quests.length > 0 && quests.every((quest) => quest.done)
 
@@ -41,13 +42,18 @@ export function ToastHost() {
     if (before.forest.today === forest.today && before.forest.quests.length && !allDone(before.forest) && allDone(forest)) react('party')
     const earned = changesBetween(before.forest, forest)
     if (!earned.points && !earned.fruit) return
-    setToast((last) => (last && Date.now() - last.at < TOGETHER ? { ...last, ...earned } : { ...earned, ...stamp() }))
+    setToast((last) => (last && (last.undo || Date.now() - last.at < TOGETHER) ? { ...last, ...earned } : { ...earned, ...stamp() }))
   }, [forest, settings])
 
   useEffect(() => {
     if (!toast) return
-    const timer = setTimeout(() => setToast(null), 6000)
-    return () => clearTimeout(timer)
+    // Seconds only count while it can be seen, so a celebration over it does not use up the time for Undo.
+    let left = SECONDS
+    const timer = setInterval(() => {
+      if (document.querySelector('dialog[open]')) left = SECONDS
+      else if (--left <= 0) setToast(null)
+    }, 1000)
+    return () => clearInterval(timer)
   }, [toast])
 
   async function undo() {

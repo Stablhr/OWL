@@ -25,19 +25,19 @@ export default function QuestCard({ quests, points, today, onStart }) {
       <ul>
         {quests.map((quest) => (
           <li key={quest.kind}>
-            {quest.done ? (
-              <p className="flex min-h-11 items-center gap-3 text-quiet">
-                <CircleCheck aria-hidden className="shrink-0 text-(--saved)" />
-                <span><span className="sr-only">Done: </span>{quest.label}</span>
-              </p>
-            ) : (
-              <button type="button" onClick={() => onStart(quest)} className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left font-semibold active:bg-soft">
-                <Circle aria-hidden className="shrink-0 text-line" />
-                {quest.label}
-              </button>
-            )}
+            {/* It stays a button when done, so whoever just finished it by keyboard keeps their place. */}
+            <button
+              type="button" aria-disabled={quest.done} onClick={() => !quest.done && onStart(quest)}
+              className={`flex min-h-11 w-full items-center gap-3 rounded-lg text-left ${quest.done ? 'cursor-default text-quiet' : 'font-semibold active:bg-soft'}`}
+            >
+              {quest.done ? <CircleCheck aria-hidden className="shrink-0 text-(--saved)" /> : <Circle aria-hidden className="shrink-0 text-line" />}
+              <span>{quest.done && <span className="sr-only">Done: </span>}{quest.label}</span>
+            </button>
             {quest.kind === 'record' && !quest.done && (
-              <Button look="secondary" className="mb-1 ml-9" onClick={() => saySpentNothing(today)}>I spent nothing today</Button>
+              <Button look="secondary" className="mb-1 ml-9" onClick={(e) => {
+                e.currentTarget.previousElementSibling.focus() // this button is about to go
+                saySpentNothing(today)
+              }}>I spent nothing today</Button>
             )}
           </li>
         ))}
