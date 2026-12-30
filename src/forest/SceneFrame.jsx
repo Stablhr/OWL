@@ -60,8 +60,8 @@ const ADDITIONS = [
       <ellipse cx="-34" cy="249" rx="14" ry="4" /><ellipse cx="0" cy="250" rx="15" ry="4.4" /><ellipse cx="35" cy="249" rx="14" ry="4" />
     </g>
   ))],
-  [2, <g key="flowers">{[[190, 241, '#f2a0ae'], [60, 226, '#f2a0ae'], [84, 238, '#fff4da'], [396, 226, '#e87832'], [420, 236, '#f2a0ae']].map(flower)}</g>],
-  [3, <g key="mushrooms">{[[292, 249, 0.5], [104, 232, 0.75], [378, 240, 0.7]].map(mushroom)}</g>],
+  [2, <g key="flowers">{[[190, 241, '#f2a0ae'], [60, 226, '#f2a0ae'], [84, 238, '#fff4da'], [404, 241, '#e87832'], [420, 236, '#f2a0ae']].map(flower)}</g>],
+  [3, <g key="mushrooms">{[[292, 249, 0.5], [108, 248, 0.7], [374, 249, 0.7]].map(mushroom)}</g>],
   [4, <g key="butterflies">{[[168, 121, '#e87832'], [322, 122, '#b52e4c'], [92, 140, '#e7a83e']].map(butterfly)}</g>],
 ]
 

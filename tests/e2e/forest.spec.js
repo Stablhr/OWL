@@ -107,7 +107,7 @@ for (const width of [320, 360, 412, 768, 1280]) {
     await open(page, { ...example(), goals: goals('Emergency money for the whole family 27', 'Emergency money for all of our pets 2027', 'Trip', 'Bike'), days: highLevel, settings: { nickname: 'Maria Christina Angelica' } })
     await expect(diggy(page)).toBeVisible()
     const others = [...(await forest(page).getByRole('link').all()), forest(page).getByRole('heading')]
-    expect(others).toHaveLength(4)
+    expect(others).toHaveLength(5)
     const bubble = forest(page).getByTestId('speech')
     for (const other of others) {
       expect.soft(await overlap(diggy(page), other)).toBe(false)
@@ -127,7 +127,7 @@ for (const width of [360, 412, 768]) {
     await expect(forest(page).locator('[data-level]')).toHaveCount(8)
     const touching = await page.evaluate(() => {
       const scene = document.querySelector('.forest')
-      const things = [scene.querySelector('button'), scene.querySelector('[data-testid=speech]'), ...scene.querySelectorAll('a span')]
+      const things = [scene.querySelector('button'), scene.querySelector('[data-testid=speech]'), ...scene.querySelectorAll('a[href*=goal-] span, a[href="/forest"]')]
       const shapes = [...scene.querySelectorAll('[data-level] :is(path, ellipse, circle, rect)')]
       return shapes.flatMap((shape) => {
         const a = shape.getBoundingClientRect()

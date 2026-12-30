@@ -6,6 +6,7 @@ import { keepStorage } from './data/storage.js'
 import { buildForest } from './forest/buildForest.js'
 import { useDiggyWatching } from './owl/diggy.js'
 import Calendar from './pages/Calendar.jsx'
+import Forest from './pages/Forest.jsx'
 import Goals from './pages/Goals.jsx'
 import Home from './pages/Home.jsx'
 import Onboarding from './pages/Onboarding.jsx'
@@ -65,6 +66,7 @@ function Pages() {
           <Route element={<Shell AddForm={TransactionForm} />}>
             <Route index element={<Home />} />
             <Route path="calendar" element={<Calendar />} />
+            <Route path="forest" element={<Forest />} />
             <Route path="transactions" element={<Transactions />} />
             <Route path="goals" element={<Goals />} />
             <Route path="plan" element={<Plan />} />

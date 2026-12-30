@@ -18,7 +18,7 @@ function busy() {
 }
 
 const SCREENS = {
-  home: ['/'], payday: ['/', null, '2027-01-15T10:00:00+08:00'], calendar: ['/calendar'], list: ['/transactions', 'Filters'], goals: ['/goals'],
+  home: ['/'], payday: ['/', null, '2027-01-15T10:00:00+08:00'], forest: ['/forest'], calendar: ['/calendar'], list: ['/transactions', 'Filters'], goals: ['/goals'],
   budgets: ['/plan'], bills: ['/plan?tab=bills'], settings: ['/settings'],
   add: ['/', 'Add'], goalForm: ['/goals', 'New goal'], goalMove: ['/goals', 'Add money'], goalUse: ['/goals', 'Use this money'],
   budgetForm: ['/plan', 'Add a budget'], billForm: ['/plan?tab=bills', 'Edit'], billPay: ['/plan?tab=bills', 'Paid'],
@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark']) {
 
 test('text at 200% does not push the page sideways', async ({ page }) => {
   await open(page, busy())
-  for (const path of ['/', '/calendar', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
+  for (const path of ['/', '/forest', '/calendar', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.addStyleTag({ content: 'html { font-size: 200% }' })

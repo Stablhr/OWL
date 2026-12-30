@@ -10,7 +10,7 @@ const plate = 'rounded-2xl bg-[#fff8e4] text-[#173b2a]'
 
 function LevelPlate({ level }) {
   return (
-    <div className={`${plate} flex max-w-[calc(100%-3.5rem)] items-center gap-2 self-start py-1 pr-3 pl-1.5`}>
+    <Link to="/forest" className={`${plate} flex max-w-[calc(100%-3.5rem)] items-center gap-2 self-start py-1 pr-3 pl-1.5`}>
       <b aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-gold font-display text-lg">{level.number}</b>
       <div className="min-w-0 text-sm leading-snug font-bold">
         <span className="sr-only">Level {level.number}, </span>{level.name}
@@ -19,7 +19,7 @@ function LevelPlate({ level }) {
           <span className="block h-full origin-left bg-leaf" style={{ transform: `scaleX(${level.into / level.needed})` }} />
         </span>
       </div>
-    </div>
+    </Link>
   )
 }
 
