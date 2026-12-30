@@ -34,3 +34,13 @@ test('Home shows the overall budget, else the tightest, else nothing', () => {
   expect(homeBudget(usage([bills, food])).id).toBe('food')
   expect(homeBudget([])).toBeNull()
 })
+
+test('the notice level is the one the user chose', () => {
+  const txs = [tx('expense', 60, { category: 'food' })]
+  expect(budgetUsage(txs, [{ id: 'food', limit: 100 }], jan, 60)[0].level).toBe('near')
+  expect(budgetUsage(txs, [{ id: 'food', limit: 100 }], jan, 61)[0].level).toBe('ok')
+})
+test('the tightest budget is judged by share, not size', () => {
+  const txs = [tx('expense', 900, { category: 'food' }), tx('expense', 50, { category: 'bills' })]
+  expect(homeBudget(budgetUsage(txs, [{ id: 'food', limit: 9000 }, { id: 'bills', limit: 100 }], jan, 80)).id).toBe('bills')
+})

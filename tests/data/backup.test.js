@@ -25,16 +25,19 @@ beforeEach(async () => {
   await addToGoal({ goalId, amount: 4000, date: TODAY })
   await buyFromGoal({ goalId, fromGoal: 3000, expense: { amount: 3500, date: TODAY, category: 'shopping' } })
   await setBudget('food', 5000)
+  await saveGoal({ name: 'My savings' })
+  await saveBill({ name: 'Rent', amount: 100, category: 'bills', schedule: { kind: 'monthly', anchor: '2027-02-01', days: [1] } })
 })
 
 test('backup then restore returns identical tables', async () => {
   const before = await everything()
   const { filename, text } = await createBackup()
   expect(filename).toBe('owl-backup-2027-01-10.json')
+  before.settings[0].lastExportAt = Date.now() // so a restore does not ask for a backup at once
   await resetAll()
   expect(Object.values(await everything()).flat()).toEqual([])
   const backup = readBackup(text)
-  expect(backup).toMatchObject({ ok: true, counts: { transactions: 7, goals: 1, bills: 1, budgets: 1, paydays: 1 } })
+  expect(backup).toMatchObject({ ok: true, counts: { transactions: 7, goals: 2, bills: 2, budgets: 1, paydays: 1 } })
   await restoreBackup(backup.data)
   expect(await everything()).toEqual(before)
 })
@@ -102,4 +105,16 @@ test('reminds after 14 days when something changed', () => {
   expect(due({}, '2027-01-14')).toBe(false)
   expect(due({}, '2027-01-15')).toBe(true)
   expect(due({ lastChangeAt: null }, '2027-01-15')).toBe(false)
+})
+
+test('restoring replaces what was there', async () => {
+  const { data } = readBackup((await createBackup()).text)
+  await addTransaction({ type: 'expense', amount: 999, date: TODAY, category: 'food' })
+  await restoreBackup(data)
+  expect(await db.transactions.count()).toBe(7)
+})
+
+test('an unused app can be backed up and restored', async () => {
+  await resetAll()
+  expect(readBackup((await createBackup()).text).ok).toBe(true)
 })

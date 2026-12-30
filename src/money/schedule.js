@@ -1,5 +1,5 @@
 import { OwlError } from '../data/errors.js'
-import { addDays, dayInMonth, daysBetween } from './dates.js'
+import { addDays, dayInMonth, daysBetween, isDate } from './dates.js'
 
 const min = (a, b) => (a < b ? a : b)
 const max = (a, b) => (a > b ? a : b)
@@ -35,8 +35,14 @@ export function occurrences(schedule, from, to) {
   return dates
 }
 
+// Fills the parts a form may leave out, and refuses a missing first date.
+export function newSchedule({ kind, anchor = null, days = [] }) {
+  if (kind !== 'irregular' && !isDate(anchor)) throw new OwlError('invalid_date')
+  return { kind, anchor, days, until: null }
+}
+
 const allOccurrences = (schedules, from, to) =>
-  schedules.flatMap((schedule) => occurrences(schedule, from, to)).sort()
+  [...new Set(schedules.flatMap((schedule) => occurrences(schedule, from, to)))].sort()
 
 export const nextPayday = (paySchedules, closedDates, today) =>
   // A year ahead covers every schedule, including paydays confirmed early.
@@ -52,7 +58,8 @@ export function unpaidDueDates(bill, paidDates, through) {
   )
 }
 
-export function changeSchedule(schedules, next, today, lastSettled) {
+export function changeSchedule(schedules, wanted, today, lastSettled) {
+  const next = newSchedule(wanted)
   if (next.anchor && lastSettled && next.anchor <= lastSettled) throw new OwlError('date_already_settled')
   if (!schedules.length) return [next]
   const lastOldDay = next.anchor ? min(today, addDays(next.anchor, -1)) : today

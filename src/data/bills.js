@@ -1,10 +1,10 @@
 import { localDate } from '../money/dates.js'
 import { paidDueDates } from '../money/ledger.js'
-import { changeSchedule } from '../money/schedule.js'
+import { changeSchedule, newSchedule } from '../money/schedule.js'
 import { db } from './db.js'
 import { OwlError } from './errors.js'
 import { act } from './settings.js'
-import { addTransaction, assertAmount } from './transactions.js'
+import { addTransaction, assertAmount, cleanName } from './transactions.js'
 
 async function findBill(id) {
   const bill = await db.bills.get(id)
@@ -19,8 +19,8 @@ export const saveBill = ({ id, schedule, name, amount, category }) =>
     assertAmount(amount)
     const bill = id
       ? await findBill(id)
-      : { id: crypto.randomUUID(), schedules: [schedule], skipped: [], stoppedOn: null, createdAt: Date.now() }
-    await put({ ...bill, name, amount, category })
+      : { id: crypto.randomUUID(), schedules: [newSchedule(schedule)], skipped: [], stoppedOn: null, createdAt: Date.now() }
+    await put({ ...bill, name: cleanName(name), amount, category })
     return bill.id
   })
 

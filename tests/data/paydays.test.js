@@ -49,7 +49,7 @@ test('deleting salary reopens its payday, and undo closes it again', async () =>
 test('undo is refused when that payday was confirmed again', async () => {
   const undo = await deleteTransaction(await salary('2026-12-30'))
   await salary('2026-12-30')
-  await expect(undoDelete(undo)).rejects.toThrow('payday_closed')
+  await expect(undoDelete(undo)).rejects.toThrow('changed_since')
   expect(await cash()).toBe(1600000)
 })
 
@@ -77,4 +77,11 @@ test('a new schedule cannot start in the past or on a settled payday', async () 
   await expect(changePaySchedule(monthly('2027-01-09', 9), TODAY)).rejects.toThrow('past_date')
   await salary('2027-01-15')
   await expect(changePaySchedule(monthly('2027-01-15', 15), TODAY)).rejects.toThrow('date_already_settled')
+})
+
+test('a date closed by one schedule change is asked about when a newer schedule uses it', async () => {
+  await changePaySchedule(monthly('2027-02-01', 1), TODAY)
+  await db.paydays.add({ id: '2027-01-20', status: 'schedule_changed', createdAt: 1, updatedAt: 1 })
+  await changePaySchedule(monthly('2027-01-20', 20), TODAY)
+  expect(await db.paydays.get('2027-01-20')).toBeUndefined()
 })

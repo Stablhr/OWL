@@ -98,6 +98,12 @@ test('rejects a future date', async () => {
   await expect(updateTransaction(id, { date: '2027-01-11' })).rejects.toThrow('future_date')
 })
 
+test('rejects a blank or impossible date', async () => {
+  for (const date of ['', undefined, '0026-12-30', '2026-02-30', 'soon']) {
+    await expect(expense(100, { date })).rejects.toThrow('invalid_date')
+  }
+})
+
 test('rejects zero and fractional amounts', async () => {
   for (const amount of [0, 1.5, -1, NaN, '100']) await expect(expense(amount)).rejects.toThrow('invalid_amount')
   expect(await rows()).toHaveLength(0)
@@ -117,4 +123,16 @@ test('every change to records is noted for the backup reminder', async () => {
   await db.settings.update('app', { lastChangeAt: 0 })
   await deleteTransaction(id)
   expect((await getSettings()).lastChangeAt).toBe(Date.now())
+})
+
+test('a balance cannot be dated in the future', async () => {
+  await expect(checkOn('2027-01-11', 100)).rejects.toThrow('future_date')
+})
+
+test('undo is refused once something else has changed', async () => {
+  await addBalanceCheck({ amount: 1000000 })
+  const undo = await deleteTransaction(await addBalanceCheck({ amount: 800000 }))
+  await expense(100000)
+  await expect(undoDelete(undo)).rejects.toThrow('changed_since')
+  expect(await cash()).toBe(900000)
 })

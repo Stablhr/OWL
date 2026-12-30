@@ -83,6 +83,8 @@ test('editing a purchase changes both parts, and only together', async () => {
   await addBalanceCheck({ amount: 5000 })
   await add(1000)
   const pairId = await buy(1000, 2000)
+  await updatePurchase(pairId, { fromGoal: 900, expense: { ...laptop(1500), date: '2027-01-09' } })
+  expect((await rows()).filter((r) => r.pairId).map((r) => r.date)).toEqual(['2027-01-09', '2027-01-09'])
   await updatePurchase(pairId, { fromGoal: 900, expense: laptop(1500) })
   expect([await cash(), await reserved()]).toEqual([3500, 100])
   await expect(updatePurchase(pairId, { fromGoal: 1001, expense: laptop(1500) })).rejects.toThrow('more_than_goal')
@@ -110,4 +112,20 @@ test('budgets are set, changed and removed', async () => {
   await expect(setBudget('food', 0)).rejects.toThrow('invalid_amount')
   await setBudget('food', null)
   expect(await db.budgets.count()).toBe(0)
+})
+
+test('deleting a purchase from an archived goal brings the goal back', async () => {
+  await addBalanceCheck({ amount: 1000 })
+  await add(500)
+  await buy(500, 500)
+  await archiveGoal(goalId)
+  await deleteTransaction((await rows()).find((r) => r.type === 'expense').id)
+  expect(await db.goals.get(goalId)).toMatchObject({ status: 'active' })
+})
+
+test('a goal needs a name and nothing else', async () => {
+  const id = await saveGoal({ name: ' My savings ' })
+  expect(await db.goals.get(id)).toMatchObject({ name: 'My savings', target: null, targetDate: null, status: 'active' })
+  await expect(saveGoal({ name: ' ' })).rejects.toThrow('needs_name')
+  await expect(saveGoal({ name: 'Trip', targetDate: 'soon' })).rejects.toThrow('invalid_date')
 })

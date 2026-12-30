@@ -2,15 +2,20 @@ import { goalBalance } from '../money/ledger.js'
 import { db } from './db.js'
 import { OwlError } from './errors.js'
 import { act } from './settings.js'
-import { addTransaction, assertAmount, assertUnassigned, updateRow } from './transactions.js'
+import { addTransaction, assertAmount, assertDate, assertUnassigned, cleanName, updateRow } from './transactions.js'
+
+const NEW_GOAL = { target: null, targetDate: null, priority: 'normal', category: 'other', status: 'active' }
 
 export const saveGoal = ({ id, ...fields }) =>
   act(async () => {
-    if (fields.target) assertAmount(fields.target)
     const now = Date.now()
-    const goal = id ? await db.goals.get(id) : { id: crypto.randomUUID(), status: 'active', createdAt: now }
+    const goal = id ? await db.goals.get(id) : { ...NEW_GOAL, id: crypto.randomUUID(), createdAt: now }
     if (!goal) throw new OwlError('not_found')
-    await db.goals.put({ ...goal, ...fields, updatedAt: now })
+    const next = { ...goal, ...fields, updatedAt: now }
+    next.name = cleanName(next.name)
+    if (next.target !== null) assertAmount(next.target)
+    if (next.targetDate !== null) assertDate(next.targetDate)
+    await db.goals.put(next)
     return goal.id
   })
 

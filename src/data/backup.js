@@ -1,8 +1,8 @@
 import { minorUnits } from '../money/amount.js'
-import { addDays, daysBetween, localDate } from '../money/dates.js'
+import { daysBetween, isDate, localDate } from '../money/dates.js'
 import { goalBalance } from '../money/ledger.js'
 import { db } from './db.js'
-import { saveSettings } from './settings.js'
+import { getSettings, saveSettings } from './settings.js'
 
 const FORMAT_VERSION = 1
 const NUDGE_DAYS = 14
@@ -11,15 +11,17 @@ export async function createBackup() {
   const tables = await db.transaction('r', db.tables, async () =>
     Object.fromEntries(await Promise.all(db.tables.map(async (table) => [table.name, await table.toArray()]))),
   )
+  // The file counts as an export, so restoring it does not ask for a new backup at once.
+  const exportedAt = Date.now()
+  tables.settings = [{ ...(await getSettings()), lastExportAt: exportedAt }]
   return {
     filename: `owl-backup-${localDate()}.json`,
-    text: JSON.stringify({ app: 'owl', formatVersion: FORMAT_VERSION, exportedAt: Date.now(), tables }, null, 1),
+    text: JSON.stringify({ app: 'owl', formatVersion: FORMAT_VERSION, exportedAt, tables }, null, 1),
   }
 }
 
 export const markExported = () => saveSettings({ lastExportAt: Date.now() })
 
-const isDate = (d) => typeof d === 'string' && /^(19|20)\d\d-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && addDays(d, 0) === d
 const isText = (s) => typeof s === 'string'
 const isAmount = (n, min = 1) => Number.isSafeInteger(n) && n >= min
 const orNull = (test) => (value) => value === null || test(value)

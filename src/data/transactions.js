@@ -1,8 +1,8 @@
-import { localDate } from '../money/dates.js'
+import { isDate, localDate } from '../money/dates.js'
 import { cashBalance, defaultCheckId, goalBalance, latestCheck, setAside } from '../money/ledger.js'
 import { db } from './db.js'
 import { OwlError } from './errors.js'
-import { act } from './settings.js'
+import { act, getSettings } from './settings.js'
 
 const BLANK = {
   category: null, description: '', note: '', paymentMethod: null, checkId: null, goalId: null,
@@ -13,8 +13,18 @@ export function assertAmount(amount, min = 1) {
   if (!Number.isSafeInteger(amount) || amount < min) throw new OwlError('invalid_amount')
 }
 
+export function assertDate(date) {
+  if (!isDate(date)) throw new OwlError('invalid_date')
+}
+
+export function cleanName(name) {
+  if (!name?.trim()) throw new OwlError('needs_name')
+  return name.trim()
+}
+
 function assertRow(row) {
   assertAmount(row.amount, row.type === 'balance_check' ? 0 : 1)
+  assertDate(row.date)
   if (row.date > localDate()) throw new OwlError('future_date')
 }
 
@@ -83,9 +93,16 @@ export const addBalanceCheck = ({ amount, date = localDate() }) =>
     return row.id
   })
 
+// Money returned to an archived goal must stay visible, so the goal becomes active again.
+async function reviveGoals(goalIds) {
+  const txs = await db.transactions.toArray()
+  const withMoney = goalIds.filter((id) => id && goalBalance(txs, id) > 0)
+  await db.goals.where('id').anyOf(withMoney).and((goal) => goal.status === 'archived').modify({ status: 'active' })
+}
+
 // Returns copies of everything it changed, for undoDelete.
 export const deleteTransaction = (id) =>
-  act(async () => {
+  act(async (stamp) => {
     const row = await db.transactions.get(id)
     if (!row) throw new OwlError('not_found')
     const removed = row.pairId ? await db.transactions.where({ pairId: row.pairId }).toArray() : [row]
@@ -103,21 +120,15 @@ export const deleteTransaction = (id) =>
     await db.paydays.bulkDelete(paydays.map((p) => p.id))
     await db.transactions.bulkDelete(removed.map((tx) => tx.id))
     await assertGoalsNotNegative(removed.map((tx) => tx.goalId))
-    return { removed, moved, paydays }
+    await reviveGoals(removed.map((tx) => tx.goalId))
+    return { removed, moved, paydays, stamp }
   })
 
-export const undoDelete = ({ removed, moved, paydays }) =>
+// Only the most recent change can be undone, so an undo never overwrites newer records.
+export const undoDelete = ({ removed, moved, paydays, stamp }) =>
   act(async () => {
     if (await db.transactions.get(removed[0].id)) return
-    const txs = await db.transactions.toArray()
-    for (const row of removed) {
-      if (row.type === 'balance_check' && row.seq <= (latestCheck(txs)?.seq ?? 0)) throw new OwlError('not_latest_check')
-      if (row.billId && txs.some((tx) => tx.billId === row.billId && tx.billDueDate === row.billDueDate)) {
-        throw new OwlError('bill_already_paid')
-      }
-    }
-    if ((await db.paydays.bulkGet(paydays.map((p) => p.id))).some(Boolean)) throw new OwlError('payday_closed')
+    if ((await getSettings()).lastChangeAt !== stamp) throw new OwlError('changed_since')
     await db.transactions.bulkPut([...removed, ...moved])
     await db.paydays.bulkPut(paydays)
-    await assertGoalsNotNegative(removed.map((tx) => tx.goalId))
   })

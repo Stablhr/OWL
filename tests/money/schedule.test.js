@@ -63,3 +63,9 @@ test('changing to irregular ends the old schedule', () => {
   const schedules = changeSchedule([twice], { kind: 'irregular', anchor: null, until: null }, '2027-01-20', null)
   expect(nextPayday(schedules, new Set(), '2027-01-20')).toBeNull()
 })
+
+test('finds the next payday even when several were confirmed early', () =>
+  expect(nextPayday([monthly(15, '2027-01-15')], new Set(['2027-01-15', '2027-02-15']), '2027-01-10')).toBe('2027-03-15'))
+test('a changed schedule is saved with every part a backup needs', () =>
+  expect(changeSchedule([twice], { kind: 'weekly', anchor: '2027-02-05' }, '2027-01-20', null).at(-1))
+    .toEqual({ kind: 'weekly', anchor: '2027-02-05', days: [], until: null }))

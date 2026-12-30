@@ -6,6 +6,9 @@ const fromUtc = (ms) => {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
 }
 
+export const isDate = (day) =>
+  typeof day === 'string' && /^(19|20)\d\d-\d\d-\d\d$/.test(day) && !Number.isNaN(toUtc(day)) && fromUtc(toUtc(day)) === day
+
 export const localDate = (date = new Date()) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
