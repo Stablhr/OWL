@@ -9,11 +9,11 @@ const FRUIT = [0, 0, 1, 2, 3, 4]
 const PRIORITY = { high: 0, normal: 1, low: 2 }
 export const byPriority = (a, b) => PRIORITY[a.priority] - PRIORITY[b.priority] || a.createdAt - b.createdAt
 
-// The most a goal has held, so using the money never cuts the tree down.
+// The most a goal has held, in the order it was recorded (a purchase can carry an earlier date), so using the money never cuts the tree down.
 function highest(moves) {
   let balance = 0
   let most = 0
-  for (const tx of moves.toSorted((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)) {
+  for (const tx of moves.toSorted((a, b) => a.createdAt - b.createdAt)) {
     balance += tx.type === 'goal_in' ? tx.amount : -tx.amount
     most = Math.max(most, balance)
   }

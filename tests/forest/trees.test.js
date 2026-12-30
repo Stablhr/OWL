@@ -43,3 +43,12 @@ test('the grove keeps goals once completed, and older archived ones that reached
   expect(grove.map((t) => t.id)).toEqual(['done', 'kept', 'g'])
   expect(trees).toEqual([])
 })
+
+test('buying with an earlier date does not cut a finished tree down, or lose it from Finished', () => {
+  const moves = [
+    tx('goal_in', 10000, { goalId: 'g', date: '2027-01-10', createdAt: 1 }),
+    tx('goal_out', 10000, { goalId: 'g', date: '2027-01-09', createdAt: 2, pairId: 'p' }),
+  ]
+  expect(treesOf([goal()], moves).trees[0]).toMatchObject({ stage: 5, golden: true })
+  expect(treesOf([goal({ status: 'archived' })], moves).grove).toHaveLength(1)
+})
