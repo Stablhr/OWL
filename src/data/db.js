@@ -11,3 +11,6 @@ db.version(1).stores({
   paydays: 'id',
   settings: 'id',
 })
+
+// The forest: what each day was worth, and its quests.
+db.version(2).stores({ days: 'id' })

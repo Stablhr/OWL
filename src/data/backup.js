@@ -1,10 +1,11 @@
+import { DAILY_LIMIT } from '../forest/points.js'
 import { minorUnits } from '../money/amount.js'
 import { daysBetween, isDate, localDate } from '../money/dates.js'
 import { goalBalance } from '../money/ledger.js'
 import { db } from './db.js'
 import { getSettings, saveSettings } from './settings.js'
 
-const FORMAT_VERSION = 1
+const FORMAT_VERSION = 2
 const APP_ID = 'owl' // the app's first name, kept so older backups still open
 const NUDGE_DAYS = 14
 
@@ -26,8 +27,12 @@ export const markExported = () => saveSettings({ lastExportAt: Date.now() })
 const isText = (s) => typeof s === 'string'
 const isAmount = (n, min = 1) => Number.isSafeInteger(n) && n >= min
 const orNull = (test) => (value) => value === null || test(value)
+// Added after the first release, so older files do not have it.
+const orMissing = (test) => (value) => value === undefined || test(value)
+const isYesNo = (value) => typeof value === 'boolean'
 
 const TYPES = ['balance_check', 'income', 'expense', 'refund', 'goal_in', 'goal_out']
+const QUESTS = ['record', 'payday', 'bill', 'start', 'plant', 'water', 'backup', 'check', 'budget']
 const DATED = ['once', 'weekly', 'biweekly', 'yearly']
 const MONTHLY = ['monthly', 'twice_monthly']
 
@@ -49,7 +54,7 @@ const isCurrency = (currency) => {
 }
 
 function isValid(tables) {
-  const { transactions: txs, goals, bills, budgets, paydays, settings } = tables
+  const { transactions: txs, goals, bills, budgets, paydays, days, settings } = tables
   if (!db.tables.every(({ name }) => Array.isArray(tables[name]))) return false
 
   const ids = Object.fromEntries(db.tables.map(({ name }) => [name, new Set(tables[name].map((row) => row.id))]))
@@ -81,7 +86,8 @@ function isValid(tables) {
     goals.every(
       (g) =>
         isText(g.name) && orNull(isAmount)(g.target) && orNull(isDate)(g.targetDate) &&
-        ['active', 'paused', 'completed', 'archived'].includes(g.status) && goalBalance(txs, g.id) >= 0,
+        ['active', 'paused', 'completed', 'archived'].includes(g.status) && goalBalance(txs, g.id) >= 0 &&
+        orMissing(isTime)(g.completedAt),
     ) &&
     bills.every(
       (b) =>
@@ -90,12 +96,19 @@ function isValid(tables) {
     ) &&
     budgets.every((b) => isAmount(b.limit)) &&
     paydays.every((p) => isDate(p.id) && ['received', 'missed', 'schedule_changed'].includes(p.status)) &&
+    days.every(
+      (d) =>
+        isDate(d.id) && orNull((n) => isAmount(n, 0) && n <= DAILY_LIMIT)(d.points) && isYesNo(d.nothingSpent) &&
+        orNull((quests) => quests.every((q) => QUESTS.includes(q.kind)))(d.quests),
+    ) &&
     settings.length === 1 &&
     settings.every(
       (s) =>
         s.id === 'app' && isCurrency(s.currency) && s.paySchedules.every(isSchedule) &&
         ['weekly', 'monthly'].includes(s.budgetPeriod) && isAmount(s.noticeAt) && orNull(isAmount)(s.usualPay) &&
-        [s.nickname, s.theme].every(isText) && ['boolean', 'undefined'].includes(typeof s.diggyMoves) && s.onboarded === true &&
+        [s.nickname, s.theme].every(isText) && [s.diggyMoves, s.forestIntroSeen].every(orMissing(isYesNo)) && s.onboarded === true &&
+        orMissing(orNull(isTime))(s.setupDoneAt) && orMissing(isAmount)(s.celebratedLevel) &&
+        orMissing((ids) => Array.isArray(ids) && ids.every(isText))(s.celebratedGoals) &&
         [s.lastChangeAt, s.lastExportAt].every(orNull(isTime)) &&
         [s.firstUsedOn, s.paydaySnoozedOn, s.backupSnoozedUntil].every(orNull(isDate)),
     )
@@ -112,7 +125,8 @@ export function readBackup(text) {
   if (file?.app !== APP_ID) return { ok: false, reason: 'not_owl' }
   if (file.formatVersion > FORMAT_VERSION) return { ok: false, reason: 'newer_version' }
   try {
-    if (file.formatVersion !== FORMAT_VERSION || !isTime(file.exportedAt) || !isValid(file.tables)) return { ok: false, reason: 'damaged' }
+    if (file.formatVersion === 1) file.tables.days = [] // from before the forest
+    if (!isAmount(file.formatVersion) || !isTime(file.exportedAt) || !isValid(file.tables)) return { ok: false, reason: 'damaged' }
   } catch {
     // A row with missing parts makes a check above throw.
     return { ok: false, reason: 'damaged' }
