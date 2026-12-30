@@ -1,5 +1,5 @@
 import { localDate } from '../money/dates.js'
-import { cashBalance, defaultCheckId, goalBalance, latestCheck } from '../money/ledger.js'
+import { cashBalance, defaultCheckId, goalBalance, latestCheck, setAside } from '../money/ledger.js'
 import { db } from './db.js'
 import { OwlError } from './errors.js'
 import { act } from './settings.js'
@@ -31,6 +31,13 @@ export async function assertGoalsNotNegative(goalIds) {
   if (goalIds.some((id) => id && goalBalance(txs, id) < 0)) throw new OwlError('goal_below_zero')
 }
 
+export async function assertUnassigned(amount) {
+  const txs = await db.transactions.toArray()
+  const cash = cashBalance(txs)
+  if (cash === null) throw new OwlError('needs_balance')
+  if (amount > cash - setAside(txs)) throw new OwlError('more_than_unassigned')
+}
+
 export const addTransaction = ({ included, ...input }) =>
   act(async () => {
     const now = Date.now()
@@ -42,7 +49,7 @@ export const addTransaction = ({ included, ...input }) =>
     return row.id
   })
 
-export const updateTransaction = (id, { included, ...changes }) =>
+export const updateRow = (id, { included, ...changes }) =>
   act(async () => {
     const row = await db.transactions.get(id)
     if (!row) throw new OwlError('not_found')
@@ -53,6 +60,14 @@ export const updateTransaction = (id, { included, ...changes }) =>
     }
     await db.transactions.put(next)
     await assertGoalsNotNegative([next.goalId])
+  })
+
+export const updateTransaction = (id, changes) =>
+  act(async () => {
+    const row = await db.transactions.get(id)
+    if (row?.pairId) throw new OwlError('edit_as_purchase')
+    if (row?.type === 'goal_in' && changes.amount > row.amount) await assertUnassigned(changes.amount - row.amount)
+    await updateRow(id, changes)
   })
 
 export const addBalanceCheck = ({ amount, date = localDate() }) =>
