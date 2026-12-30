@@ -1,6 +1,7 @@
 import { CalendarDays, House, Plus, Settings, Target, TreeDeciduous } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
+import Celebration from '../forest/Celebration.jsx'
 import Fireflies from '../forest/Fireflies.jsx'
 import UpdatePrompt from '../pwa/UpdatePrompt.jsx'
 import { useOwl } from './owlData.js'
@@ -66,6 +67,7 @@ export default function Shell({ AddForm }) {
         <Outlet />
       </main>
       <ToastHost />
+      <Celebration />
       {adding && <AddForm onClose={() => setAdding(false)} />}
     </div>
   )

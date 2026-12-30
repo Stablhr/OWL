@@ -1,13 +1,11 @@
 import { Circle, CircleCheck } from 'lucide-react'
 import { spentNothing, undoSpentNothing } from '../data/days.js'
 import Button from '../ui/Button.jsx'
-import { isDoubleTap } from '../ui/doubleTap.js'
 import { messageFor } from '../ui/messages.js'
 import { showToast } from '../ui/Toast.jsx'
 import { DAILY_LIMIT } from './points.js'
 
 async function saySpentNothing(today) {
-  if (isDoubleTap()) return
   try {
     await spentNothing(today)
     showToast({ text: 'Nothing spent today', undo: () => undoSpentNothing(today) })

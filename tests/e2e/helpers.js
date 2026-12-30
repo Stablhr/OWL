@@ -26,6 +26,9 @@ export const example = () => ({
   }],
 })
 
+// Tests that are not about celebrations start past them.
+const alreadyCelebrated = ({ goals = [] }) => ({ celebratedLevel: 99, celebratedGoals: goals.map((goal) => goal.id) })
+
 // Fills the app's own database, then opens `path` with the clock at `now`.
 export async function open(page, { path = '/', now = NOW, settings: changes, ...tables } = {}) {
   await page.clock.install({ time: new Date(now) })
@@ -44,6 +47,6 @@ export async function open(page, { path = '/', now = NOW, settings: changes, ...
       done.onerror = () => reject(done.error)
     })
     db.close()
-  }, { ...tables, settings: [{ ...settings, ...changes }] })
+  }, { ...tables, settings: [{ ...settings, ...alreadyCelebrated(tables), ...changes }] })
   await page.goto(path)
 }

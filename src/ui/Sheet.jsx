@@ -1,7 +1,19 @@
 import { X } from 'lucide-react'
-import { useId, useLayoutEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import Owl from '../owl/Owl.jsx'
 import Button from './Button.jsx'
+
+let sheets = 0
+const watchers = new Set()
+const count = (change) => {
+  sheets += change
+  watchers.forEach((tell) => tell())
+}
+const watch = (tell) => {
+  watchers.add(tell)
+  return () => watchers.delete(tell)
+}
+export const useSheetOpen = () => useSyncExternalStore(watch, () => sheets > 0)
 
 export default function Sheet({ title, onClose, children }) {
   const ref = useRef(null)
@@ -11,9 +23,13 @@ export default function Sheet({ title, onClose, children }) {
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
+    count(1)
     // React's autoFocus runs before the dialog is visible, so it has no effect here.
     dialog.querySelector('[data-autofocus]')?.focus()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      count(-1)
+    }
   }, [])
 
   return (

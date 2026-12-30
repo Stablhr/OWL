@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { example, open } from './helpers.js'
+import { example, open, tx } from './helpers.js'
 
 const TODAY = '2027-01-06'
 const button = (page, name) => page.getByRole('button', { name, exact: true })
@@ -130,4 +130,90 @@ test('a quest whose goal was deleted still reads correctly and can be finished',
   await expect(message(page)).toContainText('+20')
   await page.goto('/')
   await expect(quests(page)).toHaveText(['Done: Add to a goal'])
+})
+
+const cheers = (page, name) => page.getByRole('dialog', { name })
+const earned = (points) => ({ days: [{ id: '2027-01-05', points, quests: null, nothingSpent: false }] })
+const fresh = { celebratedLevel: 1, celebratedGoals: [] }
+
+test('a level up appears after the form closes, once', async ({ page }) => {
+  await open(page, { ...example(), ...earned(45), settings: fresh })
+  await expect(card(page)).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await spend(page)
+  await expect(cheers(page, 'Level 2')).toBeVisible()
+  await expect(cheers(page, 'Level 2')).toContainText('Your forest now has flowers.')
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+  await expect(cheers(page, 'Level 2').locator('[data-act]')).toHaveAttribute('data-act', 'party')
+  await button(page, 'Keep growing').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await expect(card(page)).toBeVisible()
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('losing the points again lowers the level, and it is not celebrated twice', async ({ page }) => {
+  await open(page, { ...example(), ...earned(45), settings: fresh })
+  await button(page, 'I spent nothing today').click()
+  await button(page, 'Keep growing').click()
+  await button(page, 'Undo').click()
+  await expect(page.getByRole('link', { name: /^Level 1,/ })).toBeVisible()
+  await button(page, 'I spent nothing today').click()
+  await expect(page.getByRole('link', { name: /^Level 2,/ })).toBeVisible()
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('a goal reaching 100% and a level up share one screen', async ({ page }) => {
+  await open(page, { ...example(), ...earned(45), settings: fresh })
+  await water(page, '7000')
+  const screen = cheers(page, 'Your Laptop tree is fully grown')
+  await expect(screen).toContainText('You reached your goal.')
+  await expect(screen).toContainText('Level 2')
+  await button(page, 'Keep growing').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('it closes by keyboard, and focus returns to the page', async ({ page }) => {
+  await open(page, { ...example(), ...earned(45), settings: fresh })
+  await spend(page)
+  await expect(cheers(page, 'Level 2')).toBeVisible()
+  await expect(button(page, 'Keep growing')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(button(page, 'Add')).toBeFocused()
+})
+
+test('the first open after updating shows the grown forest once, and no level screens', async ({ page }) => {
+  const full = { ...example().goals[0], id: 'g2', name: 'Phone', target: 100000 }
+  const { goals, transactions } = example()
+  await open(page, {
+    ...example(), goals: [...goals, full], transactions: [...transactions, tx('goal_in', 100000, { goalId: 'g2' })],
+    ...earned(320), settings: { ...fresh, forestIntroSeen: false },
+  })
+  const screen = cheers(page, 'Your forest has grown')
+  await expect(screen).toContainText("It grew from what you've already done. You start at level 4, Forest Friend, with 2 trees.")
+  await button(page, 'Keep growing').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await expect(card(page)).toBeVisible()
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('the first open after updating, with nothing grown yet, does not claim it has', async ({ page }) => {
+  await open(page, { settings: { ...fresh, forestIntroSeen: false } })
+  await expect(cheers(page, 'Your Home is now a forest')).toContainText('It grows as you save and record.')
+})
+
+test('the celebration fits a small phone, and scrolls at 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await open(page, { ...example(), ...earned(45), settings: fresh })
+  await spend(page)
+  await expect(button(page, 'Keep growing')).toBeInViewport({ ratio: 1 })
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await button(page, 'Keep growing').scrollIntoViewIfNeeded()
+  await expect(button(page, 'Keep growing')).toBeInViewport({ ratio: 1 })
+  expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
 })

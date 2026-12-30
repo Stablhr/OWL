@@ -51,7 +51,7 @@ test('every step can be skipped', async ({ page }, info) => {
   await begin(page, iphone(info))
   for (let i = 0; i < 3; i++) await skip(page)
   await page.getByRole('button', { name: 'Finish' }).click()
-  await expect(page.getByRole('button', { name: 'Add how much you have now' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add how much you have now' }).first()).toBeVisible()
   await expect(page.getByTestId('safe-to-spend')).toHaveCount(0)
 })
 
@@ -165,3 +165,12 @@ for (const [device, size] of [['phone', null], ['narrow phone', { width: 360, he
     expect(await measure('Finish'), 'bills').toEqual(first)
   })
 }
+
+test('someone new sees no screen over the forest after setup', async ({ page }, info) => {
+  await begin(page, iphone(info))
+  for (let i = 0; i < 3; i++) await skip(page)
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await expect(page.getByRole('region', { name: "Today's quests" })).toBeVisible()
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})

@@ -40,6 +40,12 @@ for (const theme of ['light', 'dark']) {
       await scan(page)
     })
   }
+  for (const [name, settings] of [['level up', { celebratedLevel: 1 }], ['first look', { forestIntroSeen: false }]])
+    test(`no accessibility errors: ${name}, ${theme}`, async ({ page }) => {
+      await open(page, { ...busy(), days: [{ id: '2027-01-05', points: 60, quests: null, nothingSpent: false }], settings: { theme, ...settings } })
+      await expect(button(page, 'Keep growing')).toBeVisible()
+      await scan(page)
+    })
   test(`no accessibility errors: onboarding, ${theme}`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: theme })
     await page.goto('/')
