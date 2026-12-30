@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --page: #f7f0d9;
+  --card: #ffffff;
+  --soft: #eef1d8;
+  --ink: #173b2a;
+  --quiet: #6b4438;
+  --line: #7c8a74;
+  --action: #244e35;
+  --on-action: #ffffff;
+  --alert: #b52e4c;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0f2119;
+  --card: #173b2a;
+  --soft: #0f2119;
+  --ink: #f7f0d9;
+  --quiet: #c5d1b8;
+  --line: #6f8f7c;
+  --action: #b7c94a;
+  --on-action: #173b2a;
+  --alert: #f2a0ae;
+}
+
+@theme inline {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-display: 'Fredoka Variable', 'Manrope Variable', sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-alert: var(--alert);
+  /* Fills only: too faint for text on light backgrounds. */
+  --color-leaf: #6e963d;
+  --color-lime: #b7c94a;
+  --color-gold: #e7a83e;
+  --color-orange: #e87832;
+  --color-crimson: #b52e4c;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--action);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
