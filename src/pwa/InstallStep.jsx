@@ -1,7 +1,6 @@
 import Button from '../ui/Button.jsx'
+import { isApple, isInstalled } from './device.js'
 
-const isApple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-const isInstalled = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
 export const shouldSuggestInstall = () => isApple() && !isInstalled()
 
 export default function InstallStep({ onSkip }) {

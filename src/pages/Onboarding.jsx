@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import BillForm from '../forms/BillForm.jsx'
+import RestoreSheet from '../forms/RestoreSheet.jsx'
 import PayFields, { NO_PAY, readPay } from '../forms/PayFields.jsx'
 import { completeOnboarding } from '../data/onboarding.js'
 import { keepStorage } from '../data/storage.js'
@@ -7,6 +8,7 @@ import { formatAmount } from '../money/amount.js'
 import Owl from '../owl/Owl.jsx'
 import InstallStep, { shouldSuggestInstall } from '../pwa/InstallStep.jsx'
 import Button from '../ui/Button.jsx'
+import { CURRENCIES } from '../ui/currencies.js'
 import Field from '../ui/Field.jsx'
 import { formatDay } from '../ui/format.js'
 import JungleScene from '../ui/JungleScene.jsx'
@@ -14,7 +16,6 @@ import MoneyInput, { readAmount } from '../ui/MoneyInput.jsx'
 import { useSubmit } from '../ui/useSubmit.js'
 import { useToday } from '../ui/useToday.js'
 
-const CURRENCIES = ['PHP', 'USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'SGD', 'HKD', 'AED', 'SAR', 'INR', 'IDR', 'MYR', 'THB', 'VND', 'KRW']
 const EMPTY = {
   names: { nickname: '', owlName: '', currency: 'PHP' },
   money: { cash: '', savings: '' },
@@ -27,6 +28,7 @@ export default function Onboarding() {
   const [installing, setInstalling] = useState(shouldSuggestInstall)
   const [step, setStep] = useState(0)
   const [form, setForm] = useState(EMPTY)
+  const [restoring, setRestoring] = useState(false)
   const [bills, setBills] = useState([])
   const [addingBill, setAddingBill] = useState(false)
   const [errors, setErrors] = useState({})
@@ -176,6 +178,7 @@ export default function Onboarding() {
               </>
             )}
             <div className="flex justify-between">
+              {step === 0 && <Button look="quiet" onClick={() => setRestoring(true)}>I have a backup file</Button>}
               {step > 0 && <Button look="quiet" onClick={() => go(step - 1)}>Back</Button>}
               {name !== 'bills' && (
                 <Button look="quiet" className="ml-auto" onClick={() => {
@@ -187,6 +190,7 @@ export default function Onboarding() {
           </>
         )}
       </div>
+      {restoring && <RestoreSheet onClose={() => setRestoring(false)} />}
     </main>
   )
 }

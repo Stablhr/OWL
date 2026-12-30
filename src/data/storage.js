@@ -3,3 +3,8 @@ export async function keepStorage() {
   if (!navigator.storage?.persist) return 'unsupported'
   return (await navigator.storage.persist()) ? 'granted' : 'denied'
 }
+
+export async function storageStatus() {
+  if (!navigator.storage?.persisted) return 'unsupported'
+  return (await navigator.storage.persisted()) ? 'granted' : 'denied'
+}
