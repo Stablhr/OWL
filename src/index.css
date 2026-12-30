@@ -12,6 +12,8 @@
   --on-action: #ffffff;
   --alert: #b52e4c;
   --safe: #173b2a;
+  --saved: #47682f;
+  --mark: #d5e3b4;
 }
 
 [data-theme='dark'] {
@@ -26,6 +28,8 @@
   --on-action: #173b2a;
   --alert: #f2a0ae;
   --safe: #21503a;
+  --saved: #c3d65a;
+  --mark: #3d6b4c;
 }
 
 @theme inline {

@@ -56,8 +56,8 @@ function BalanceDetails({ tx, onClose }) {
   )
 }
 
-// Adds a record, or edits `tx`. With `buyFrom`, records a purchase paid from that goal.
-function RecordForm({ tx, buyFrom, onClose }) {
+// Adds a record, on `date` if given, or edits `tx`. With `buyFrom`, records a purchase paid from that goal.
+function RecordForm({ tx, buyFrom, date: startDate, onClose }) {
   const { transactions, goals, settings } = useOwl()
   const { currency } = settings
   const money = useMoney()
@@ -75,7 +75,7 @@ function RecordForm({ tx, buyFrom, onClose }) {
   const [fromGoal, setFromGoal] = useState(amountText(used?.amount ?? (buyFrom ? inGoal : null), currency))
   const [category, setCategory] = useState(tx?.category ?? null)
   const [goalId, setGoalId] = useState(openGoals[0]?.id ?? '')
-  const [date, setDate] = useState(tx?.date ?? today)
+  const [date, setDate] = useState(tx?.date ?? startDate ?? today)
   const [description, setDescription] = useState(tx?.description ?? '')
   const [note, setNote] = useState(tx?.note ?? '')
   const [paymentMethod, setPaymentMethod] = useState(tx ? (tx.paymentMethod ?? '') : (lastMethod() ?? ''))
