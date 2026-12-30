@@ -2,6 +2,14 @@
 
 A savings and budgeting app that works offline and keeps every record on the person's own device. Its main number is **safe to spend**: cash, minus money set aside for goals, minus unpaid bills due before the next payday.
 
+## What it does
+
+- **Home is a forest.** Each goal is a tree that grows as money is set aside. Diggy the owl says what needs attention.
+- **It follows the day.** Morning, afternoon, or evening with fireflies. People can also choose light, dark or the same as their device.
+- **Money:** a calendar of what was spent and saved each day, and a list to search and filter.
+- **Plan:** goals, budgets and bills.
+- **Daily quests and levels.** Points come from keeping records, never from the size of an amount.
+
 ## Run it
 
 Needs Node.js 22.22 or newer in the 22 line, 24, or 26 and up.
@@ -30,5 +38,6 @@ Records are only in the browser on that device. Clearing site data or losing the
 
 - `src/money/`: calculations only. Amounts are whole centavos (or the currency's smallest unit) and dates are local `YYYY-MM-DD` text.
 - `src/data/`: every write to the database.
+- `src/forest/`: points, levels, quests, trees and the forest drawing. Points are worked out from the records; only finished days and the chosen quests are stored.
 - `src/pages/`, `src/forms/`, `src/ui/`, `src/owl/`, `src/pwa/`: the screens, the owl, installing and updates.
 - `docs/superpowers/`: the design and the build plan.

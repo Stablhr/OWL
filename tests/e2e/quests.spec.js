@@ -177,7 +177,11 @@ test('a goal reaching 100% and a level up share one screen', async ({ page }) =>
 
 test('it closes by keyboard, and focus returns to the page', async ({ page }) => {
   await open(page, { ...example(), ...earned(45), settings: fresh })
-  await spend(page)
+  await button(page, 'Add').focus() // Safari does not focus a button that is tapped
+  await page.keyboard.press('Enter')
+  await page.getByLabel('Amount', { exact: true }).fill('100')
+  await page.getByRole('radio', { name: 'Food' }).check()
+  await button(page, 'Save').click()
   await expect(cheers(page, 'Level 2')).toBeVisible()
   await expect(button(page, 'Keep growing')).toBeFocused()
   await page.keyboard.press('Escape')

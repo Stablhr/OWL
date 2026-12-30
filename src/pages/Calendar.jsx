@@ -29,7 +29,7 @@ function Day({ day, isToday, isFuture, isChosen, hasRecords, onChoose }) {
     <button
       type="button" data-day={date} tabIndex={isChosen ? 0 : -1}
       aria-pressed={isChosen} aria-current={isToday ? 'date' : undefined} onClick={() => onChoose(date)}
-      className="flex min-h-15 w-full flex-col items-center rounded-xl pt-1 pb-1.5 text-[0.6875rem] leading-tight font-semibold aria-pressed:bg-card aria-pressed:ring-2 aria-pressed:ring-action"
+      className="flex min-h-15 w-full flex-col items-center rounded-xl pt-1 pb-1.5 text-[0.6875rem] leading-tight max-[359px]:text-[0.5938rem] font-semibold aria-pressed:bg-card aria-pressed:ring-2 aria-pressed:ring-action"
     >
       <span className="sr-only">{formatDayName(date)}, {words}</span>
       <span aria-hidden className={`mb-0.5 grid size-7 max-w-full place-items-center rounded-full text-sm font-bold ${isToday ? 'bg-gold text-[#173b2a]' : saved > 0 ? 'bg-(--mark)' : isFuture ? 'text-quiet' : ''}`}>
