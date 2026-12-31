@@ -10,7 +10,7 @@ const PRIORITY = { high: 0, normal: 1, low: 2 }
 export const byPriority = (a, b) => PRIORITY[a.priority] - PRIORITY[b.priority] || a.createdAt - b.createdAt
 
 // The most a goal has held, in the order it was recorded (a purchase can carry an earlier date), so using the money never cuts the tree down.
-function highest(moves) {
+export function highest(moves) {
   let balance = 0
   let most = 0
   for (const tx of moves.toSorted((a, b) => a.createdAt - b.createdAt)) {
@@ -19,6 +19,10 @@ function highest(moves) {
   }
   return most
 }
+
+// Different days on which money was added, by the day it was recorded.
+export const savingDays = (moves) =>
+  new Set(moves.filter((tx) => tx.type === 'goal_in').map((tx) => localDate(new Date(tx.createdAt)))).size
 
 export function treeFor(goal, transactions) {
   const moves = transactions.filter((tx) => tx.goalId === goal.id)
@@ -30,7 +34,7 @@ export function treeFor(goal, transactions) {
     const stage = BY_PERCENT.filter((percent) => most * 100 >= percent * target).length
     return { ...tree, stage, fruit: FRUIT[stage], golden: stage === FULL, flowers: false, percent: Math.floor((balance * 100) / target) }
   }
-  const days = new Set(moves.filter((tx) => tx.type === 'goal_in').map((tx) => localDate(new Date(tx.createdAt)))).size
+  const days = savingDays(moves)
   const stage = BY_DAYS.find(([from]) => days >= from)?.[1] ?? 0
   return { ...tree, stage, fruit: 0, golden: false, flowers: true, percent: null }
 }
