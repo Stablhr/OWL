@@ -232,3 +232,20 @@ for (const [width, height] of [[1024, 768], [1440, 900]]) {
     }
   })
 }
+
+for (const [width, height] of [[360, 640], [390, 844], [1024, 768]]) {
+  test(`the message after adding money leaves the total and Add in view at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await show(page, { moves: [put(250000)] })
+    await map(page).getByRole('button', { name: 'Add money to Laptop' }).click()
+    await page.getByLabel('How much?').fill('2500')
+    await page.getByRole('button', { name: 'Save' }).click()
+    const message = page.getByText('Nice work.')
+    await expect(message).toBeVisible()
+    await page.waitForTimeout(600) // it has slid into place
+    const card = await message.evaluate((el) => { while (getComputedStyle(el).position !== 'fixed') el = el.parentElement; return (({ x, y, width, height }) => ({ x, y, width, height }))((el.firstElementChild ?? el).getBoundingClientRect()) })
+    for (const part of [map(page).getByText('₱5,000 of ₱10,000'), map(page).getByRole('button', { name: /^Add money/ })]) {
+      expect(apart(card, await part.boundingBox())).toBe(true)
+    }
+  })
+}

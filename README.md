@@ -67,7 +67,7 @@ There is no account and no server. Your records stay in the browser on your own 
 |---|---|
 | Screens | React 19 and React Router 8 |
 | Styling | Tailwind CSS 4, with colors as CSS variables so each time of day can change them |
-| Movement | Motion, for Diggy and the celebrations. It respects the device's reduced motion setting |
+| Movement | The browser's own animations, for Diggy, his walk and the celebrations. They respect the device's reduced motion setting |
 | Saved records | Dexie on IndexedDB, the browser's own database |
 | Offline and install | vite-plugin-pwa |
 | Testing | Vitest for the money rules, Playwright as an Android phone and an iPhone, axe for accessibility |

@@ -66,6 +66,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Messages stand above the phone's menu, and above the map's bar where there is one. */
+.toasts {
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+  :root:has(.map-bar) & { bottom: calc(11rem + env(safe-area-inset-bottom)); }
+  @media (width >= 48rem) {
+    bottom: 2rem;
+    :root:has(.map-bar) & { bottom: 8.5rem; }
+  }
+}
+
 /* Cards below each other, and side by side on a computer. */
 @utility cards {
   display: grid;
