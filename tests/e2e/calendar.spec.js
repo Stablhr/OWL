@@ -110,3 +110,14 @@ for (const [width, size] of [[320, 100], [390, 200]]) {
     expect((await day(page, /^January 4,/).boundingBox()).height).toBeGreaterThanOrEqual(44)
   })
 }
+
+test('an address can name the day to open', async ({ page }) => {
+  await open(page, { ...month(), path: '/calendar?day=2027-01-02' })
+  await expect(page.getByRole('heading', { name: 'January 2027' })).toBeVisible()
+  await expect(chosen(page).getByRole('heading', { name: 'Saturday, January 2' })).toBeVisible()
+  await expect(days(page).getByRole('button', { pressed: true })).toHaveAccessibleName(/January 2, /)
+  for (const wrong of ['2027-02-31', 'hello']) {
+    await page.goto(`/calendar?day=${wrong}`)
+    await expect(chosen(page).getByRole('heading', { name: 'Wednesday, January 6' })).toBeVisible()
+  }
+})

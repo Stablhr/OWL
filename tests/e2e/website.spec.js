@@ -89,3 +89,20 @@ for (const [width, text] of [[1024, 100], [1280, 100], [1440, 100], [1024, 200]]
     }
   })
 }
+
+test('the chosen day stands beside the month on a computer, and below it on less', async ({ page }) => {
+  await size(page, 1440)
+  await open(page, { ...example(), path: '/calendar' })
+  const day = page.getByRole('region', { name: 'Chosen day' })
+  const month = page.getByRole('grid')
+  const top = page.getByRole('button', { name: 'Previous month' })
+  await expect(day).toBeVisible()
+  expect((await box(day)).x).toBeGreaterThan((await box(month)).x + (await box(month)).width - 8)
+  expect((await box(day)).y).toBeCloseTo((await box(top)).y, 0)
+  await month.locator('[tabindex="0"]').focus()
+  await page.keyboard.press('Tab')
+  expect(await day.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+
+  await size(page, 1023)
+  expect((await box(day)).y).toBeGreaterThan((await box(month)).y + (await box(month)).height - 1)
+})
