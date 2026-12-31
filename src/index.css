@@ -66,6 +66,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Cards below each other, and side by side on a computer. */
+@utility cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Diggy's moving parts turn around his neck, shoulders, eyes and feet. The moves are in src/owl/acts.js. */
 .diggy g {
   transform-box: view-box;

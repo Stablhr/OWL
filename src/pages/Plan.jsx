@@ -61,11 +61,11 @@ function Budgets() {
   const [sheet, setSheet] = useState(null)
   const usage = budgetUsage(transactions, budgets, range, settings.noticeAt)
     .sort((a, b) => (b.id === 'overall') - (a.id === 'overall') || b.percent - a.percent)
-  const add = <Button look={usage.length ? 'secondary' : 'primary'} className={usage.length ? 'w-full' : ''} onClick={() => setSheet({})}>Add a budget</Button>
+  const add = <Button look={usage.length ? 'secondary' : 'primary'} className={usage.length ? 'col-span-full' : ''} onClick={() => setSheet({})}>Add a budget</Button>
 
   return (
-    <Page title="Budget" tabs={PLAN} mood={usage.length ? undefined : 'thinking'}>
-      <div className="space-y-4">
+    <Page wide title="Budget" tabs={PLAN} mood={usage.length ? undefined : 'thinking'}>
+      <div className={usage.length ? 'cards' : ''}>
         {usage.length === 0 && (
           <EmptyState title="Budgets are optional" action={add}>Set a limit for all spending, or only for the categories you want to watch.</EmptyState>
         )}
@@ -119,11 +119,11 @@ function Bills() {
     .map((bill) => ({ bill, dates: unpaidDueDates(bill, paidDueDates(transactions, bill.id), addDays(today, 800)) }))
     .filter(({ dates }) => dates.length)
     .sort((a, b) => a.dates[0].localeCompare(b.dates[0]))
-  const add = <Button look={upcoming.length ? 'secondary' : 'primary'} className={upcoming.length ? 'w-full' : ''} onClick={() => setSheet({ edit: true })}>Add a bill</Button>
+  const add = <Button look={upcoming.length ? 'secondary' : 'primary'} className={upcoming.length ? 'col-span-full' : ''} onClick={() => setSheet({ edit: true })}>Add a bill</Button>
 
   return (
-    <Page title="Bills" tabs={PLAN} mood={upcoming.length ? undefined : 'thinking'}>
-      <div className="space-y-4">
+    <Page wide title="Bills" tabs={PLAN} mood={upcoming.length ? undefined : 'thinking'}>
+      <div className={upcoming.length ? 'cards' : ''}>
         {upcoming.length ? add : (
           <EmptyState title="No bills coming up" action={add}>Add rent, internet or a subscription, and Owllet keeps that money out of what is safe to spend.</EmptyState>
         )}

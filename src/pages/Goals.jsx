@@ -93,11 +93,11 @@ export default function Goals() {
     .sort((a, b) => ORDER[a.status] - ORDER[b.status] || byPriority(a, b))
 
   return (
-    <Page title="Goals" tabs={PLAN} mood={shown.length ? undefined : 'thinking'}>
-      <div className="space-y-4">
+    <Page wide title="Goals" tabs={PLAN} mood={shown.length ? undefined : 'thinking'}>
+      <div className={shown.length ? 'cards' : ''}>
         {shown.length ? (
           <>
-            <Button look="secondary" className="w-full" onClick={() => setSheet({ create: true })}>New goal</Button>
+            <Button look="secondary" className="col-span-full" onClick={() => setSheet({ create: true })}>New goal</Button>
             {shown.map((goal) => <Goal key={goal.id} goal={goal} onSheet={setSheet} />)}
           </>
         ) : (

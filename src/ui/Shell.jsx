@@ -60,7 +60,7 @@ export default function Shell({ AddForm }) {
       </nav>
       <main
         id="main" tabIndex={-1}
-        className="relative mx-auto max-w-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-8 md:pb-12"
+        className="relative mx-auto max-w-2xl px-4 lg:max-w-[84rem] pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-8 md:pb-12"
       >
         <Link
           to="/settings" aria-label="Settings" aria-current={pathname === '/settings' ? 'page' : undefined}
