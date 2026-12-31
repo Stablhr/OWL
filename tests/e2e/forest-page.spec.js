@@ -46,11 +46,18 @@ test('lists every growing tree, and each opens its goal', async ({ page }) => {
   await expect(page.getByRole('article', { name: 'Pets' })).toBeInViewport({ ratio: 0.9 })
 })
 
-for (const [width, count] of [[360, 2], [1024, 4]]) {
+for (const [width, count] of [[360, 2], [768, 2], [900, 4], [1024, 2], [1280, 4]]) {
   test(`draws ${count} trees beside Diggy at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await show(page, { goals: ['Laptop', 'Trip', 'Phone', 'Bike', 'Camera'].map((name, i) => goal(`g${i + 1}`, name)) })
-    await expect(region(page, 'Your forest').getByRole('link', { name: / tree, / }).filter({ visible: true })).toHaveCount(count)
+    const trees = region(page, 'Your forest').getByRole('link', { name: / tree, / }).filter({ visible: true })
+    await expect(trees).toHaveCount(count)
+    const scene = await region(page, 'Your forest').boundingBox()
+    for (const tree of await trees.all()) {
+      const box = await tree.boundingBox()
+      expect(box.x).toBeGreaterThanOrEqual(scene.x)
+      expect(box.x + box.width).toBeLessThanOrEqual(scene.x + scene.width)
+    }
   })
 }
 

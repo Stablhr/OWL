@@ -209,3 +209,26 @@ test('choosing another goal during a walk places him on that one', async ({ page
   await page.waitForTimeout(1500)
   expect(near(await feet(page), QUARTER)).toBe(true)
 })
+
+for (const [width, height] of [[1024, 768], [1440, 900]]) {
+  test(`on a computer the map is wide and Diggy fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const places = [0, 100000, 250000, 400000, 500000, 600000, 750000, 900000, 1000000]
+    await show(page, { goals: places.map((_, i) => goal(`g${i + 1}`, `Goal ${i + 1}`)), moves: places.flatMap((n, i) => (n ? [put(n, `g${i + 1}`)] : [])) })
+    const drawing = page.getByTestId('map')
+    await expect(drawing).toBeVisible()
+    const [ground, all] = [await drawing.boundingBox(), await map(page).boundingBox()]
+    expect(ground.width / ground.height).toBeCloseTo(1000 / 420, 1)
+    expect(ground.width).toBeCloseTo(all.width - 24, 0)
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+    for (let i = 0; i < places.length; i++) {
+      await chips(page).nth(i).check()
+      const [him, words] = await Promise.all([diggy(page).boundingBox(), bubble(page).boundingBox()])
+      for (const box of [him, words]) {
+        expect.soft(box.x, `${places[i]}`).toBeGreaterThanOrEqual(all.x)
+        expect.soft(box.x + box.width, `${places[i]}`).toBeLessThanOrEqual(all.x + all.width)
+      }
+      expect.soft(apart(him, words), `${places[i]} apart`).toBe(true)
+    }
+  })
+}

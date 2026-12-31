@@ -206,3 +206,17 @@ test('the payday form keeps its amount when the window changes size', async ({ p
     await expect(page.getByLabel('Amount received')).toHaveValue(/4,?321/)
   }
 })
+
+test('the forest stays in view beside its lists on a computer', async ({ page }) => {
+  await size(page, 1440, 600)
+  await open(page, { ...example(), path: '/forest' })
+  const level = page.getByRole('region', { name: 'Your level' })
+  await expect(level).toBeVisible()
+  const [scene, side] = [await box(forest(page)), await box(level)]
+  expect(side.x).toBeGreaterThan(scene.x + scene.width)
+  expect(side.y).toBeCloseTo(scene.y, 0)
+  expect(scene.width / side.width).toBeCloseTo(1.5, 1)
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50)
+  expect((await box(forest(page))).y).toBeCloseTo(scene.y, 0)
+})
