@@ -41,17 +41,23 @@ There is no account and no server. Your records stay in the browser on your own 
 
 **The forest**
 - **It follows your day:** morning, afternoon, or evening with fireflies. You can also choose light, dark or the same as your device.
+- **The adventure map** shows Diggy on the path to each goal's tree. He walks further when you add money, and says how much is left to the next stop.
 - **Daily quests, points and levels** reward keeping records. The size of an amount never matters.
 - **Trees never shrink** when you use the money you saved.
 
 **Across the app**
 - **Works offline** and can be installed on a phone's home screen.
+- **On a computer,** Home shows the forest, this month's calendar and today's quests side by side.
 - **Backups** export everything to one file. Restoring checks the whole file before changing anything.
 - **17 currencies**, including PHP, USD, EUR and JPY.
 
-| Morning | Evening | Calendar | Forest |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/screenshot-home-morning.jpg" alt="Home in the morning: Diggy in a sunny forest above the safe to spend amount" width="200" /> | <img src="docs/assets/screenshot-home-evening.jpg" alt="Home in the evening: the same forest in the dark with fireflies" width="200" /> | <img src="docs/assets/screenshot-calendar.jpg" alt="Calendar showing money spent and saved on each day of January" width="200" /> | <img src="docs/assets/screenshot-forest.jpg" alt="Forest page with the level, the number of trees and the goals growing now" width="200" /> |
+| Morning | Evening | Calendar | Forest | Map |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/screenshot-home-morning.jpg" alt="Home in the morning: Diggy in a sunny forest above the safe to spend amount" width="200" /> | <img src="docs/assets/screenshot-home-evening.jpg" alt="Home in the evening: the same forest in the dark with fireflies" width="200" /> | <img src="docs/assets/screenshot-calendar.jpg" alt="Calendar showing money spent and saved on each day of January" width="200" /> | <img src="docs/assets/screenshot-forest.jpg" alt="Forest page with the level, the number of trees and the goals growing now" width="200" /> | <img src="docs/assets/screenshot-map.jpg" alt="Adventure map: Diggy halfway along the path to the Laptop tree" width="200" /> |
+
+<p align="center">
+  <img src="docs/assets/screenshot-website.jpg" alt="Home on a computer in the evening: the forest, safe to spend, the calendar and today's quests" width="100%" />
+</p>
 
 <p align="center"><sub>The names and amounts in these pictures are examples.</sub></p>
 
@@ -77,7 +83,6 @@ There is no account and no server. Your records stay in the browser on your own 
 **Know before you use it**
 - **Clearing site data or losing the phone loses the records.** Export a backup regularly.
 - **Backup files are not encrypted.** Keep them somewhere private.
-- **On a computer,** pages use one centered column. A wider layout is planned.
 - **Flying west across time zones** can lose the points earned on the repeated date. Money records are not affected.
 
 ## 🚀 Run it locally
