@@ -18,7 +18,7 @@ function busy() {
 }
 
 const SCREENS = {
-  home: ['/'], payday: ['/', null, '2027-01-15'], forest: ['/forest'], calendar: ['/calendar'], list: ['/transactions', 'Filters'], goals: ['/goals'],
+  home: ['/'], payday: ['/', null, '2027-01-15'], forest: ['/forest'], map: ['/forest/map'], calendar: ['/calendar'], list: ['/transactions', 'Filters'], goals: ['/goals'],
   budgets: ['/plan'], bills: ['/plan?tab=bills'], settings: ['/settings'],
   add: ['/', 'Add'], goalForm: ['/goals', 'New goal'], goalMove: ['/goals', 'Add money'], goalUse: ['/goals', 'Use this money'],
   budgetForm: ['/plan', 'Add a budget'], billForm: ['/plan?tab=bills', 'Edit'], billPay: ['/plan?tab=bills', 'Paid'],
@@ -37,6 +37,15 @@ for (const [theme, hour] of [['light', '09'], ['light', '15'], ['dark', '10']])
       await open(page, { ...busy(), path, now: `${day}T${hour}:00:00+08:00`, settings: { theme } })
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       if (press) await button(page, press).click()
+      await scan(page)
+    })
+
+for (const theme of ['light', 'dark'])
+  for (const path of ['/', '/calendar', '/goals', '/forest', '/forest/map'])
+    test(`no accessibility errors on a computer: ${path}, ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await open(page, { ...busy(), path, settings: { theme } })
+      await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
       await scan(page)
     })
 
@@ -64,7 +73,7 @@ for (const theme of ['light', 'dark']) {
 
 test('text at 200% does not push the page sideways', async ({ page }) => {
   await open(page, busy())
-  for (const path of ['/', '/forest', '/calendar', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
+  for (const path of ['/', '/forest', '/forest/map', '/calendar', '/transactions', '/goals', '/plan', '/plan?tab=bills', '/settings']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.addStyleTag({ content: 'html { font-size: 200% }' })

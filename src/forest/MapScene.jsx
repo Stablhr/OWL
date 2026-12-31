@@ -47,24 +47,20 @@ function useWalk(drawing, id, place) {
   useLayoutEffect(() => {
     const from = was.current
     was.current = { drawing, id, place }
-    him.current.style.transform = placeOn(drawing, place) // an unfinished walk may have left him elsewhere
     if (still || calm.matches || from.id !== id || from.drawing !== drawing || from.place === place) return
     setWalking(true)
-    // Written out here because Motion's own `animate` would add 30 KB to the app.
-    let frame
-    let start
-    const step = (now) => {
-      start ??= now
-      const done = Math.min((now - start) / WALK, 1)
-      was.current.place = from.place + (place - from.place) * (done * done * (3 - 2 * done))
-      him.current.style.transform = placeOn(drawing, was.current.place)
-      if (done < 1) frame = requestAnimationFrame(step)
-      else setWalking(false)
-    }
-    him.current.style.transform = placeOn(drawing, from.place)
-    frame = requestAnimationFrame(step)
+    // The browser gets the whole way at once, so he keeps walking smoothly while the app is busy saving.
+    const at = (share) => from.place + (place - from.place) * share
+    const walk = him.current.animate(
+      Array.from({ length: 41 }, (_, i) => ({ transform: placeOn(drawing, at(i / 40)) })),
+      { duration: WALK, easing: 'ease-in-out' },
+    )
+    walk.onfinish = () => setWalking(false)
     return () => {
-      cancelAnimationFrame(frame)
+      // A walk that is cut short goes on from where he is.
+      const { progress } = walk.effect.getComputedTiming()
+      if (progress !== null) was.current.place = at(progress)
+      walk.cancel()
       setWalking(false)
     }
   }, [drawing, id, place, still])
