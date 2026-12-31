@@ -133,3 +133,79 @@ test('large text stays inside the screen', async ({ page }) => {
   }
   expect(await wide(page)).toBeLessThanOrEqual(0)
 })
+
+// Where Diggy's feet are on the drawing, in percent. The path passes 25% of the way at (82.5, 83.4) and 50% at (31.9, 62.7).
+const feet = async (page) => {
+  const [him, ground] = await Promise.all([diggy(page).boundingBox(), page.getByTestId('map').boundingBox()])
+  return { x: ((him.x + him.width / 2 - ground.x) / ground.width) * 100, y: ((him.y + him.height * 0.97 - ground.y) / ground.height) * 100 }
+}
+const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 3
+const QUARTER = { x: 82.5, y: 83.4 }
+const HALF = { x: 31.9, y: 62.7 }
+async function add2500(page) {
+  await map(page).getByRole('button', { name: 'Add money to Laptop' }).click()
+  await page.getByLabel('How much?').fill('2500')
+  await page.evaluate(() => {
+    // Notes every place Diggy is seen at, from now on.
+    window.seen = []
+    const look = () => {
+      const him = document.querySelector('[aria-label="Say hi to Diggy"]').getBoundingClientRect()
+      const ground = document.querySelector('[data-testid=map]').getBoundingClientRect()
+      window.seen.push({ x: ((him.x + him.width / 2 - ground.x) / ground.width) * 100, y: ((him.y + him.height * 0.97 - ground.y) / ground.height) * 100 })
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(map(page)).toContainText('2 of 4 stops reached')
+  await expect.poll(async () => near(await feet(page), HALF)).toBe(true)
+  return page.evaluate((path) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    line.setAttribute('d', path)
+    const points = Array.from({ length: 201 }, (_, i) => line.getPointAtLength((i / 200) * line.getTotalLength())).map(({ x, y }) => ({ x: x / 3.6, y: y / 4.4 }))
+    return window.seen.map((at) => ({ ...at, off: Math.min(...points.map((p) => Math.hypot(p.x - at.x, p.y - at.y))) }))
+  }, await page.locator('[data-testid=map] path[stroke-width="24"]').getAttribute('d'))
+}
+const between = (seen) => seen.filter((at) => !near(at, QUARTER) && !near(at, HALF))
+
+test('Diggy walks along the path to his new place', async ({ page }) => {
+  await show(page, { moves: [put(250000)] })
+  expect(near(await feet(page), QUARTER)).toBe(true)
+  const seen = await add2500(page)
+  expect(between(seen).length).toBeGreaterThan(5)
+  expect(Math.max(...seen.map(({ off }) => off))).toBeLessThan(3)
+  await expect(bubble(page)).toHaveText('₱2,500 to the next stop.')
+})
+
+for (const [name, still] of [['reduced motion', false], ['Diggy Still', true]]) {
+  test(`with ${name} he is there at once`, async ({ page }) => {
+    if (!still) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await show(page, { moves: [put(250000)], settings: { diggyMoves: !still } })
+    expect(between(await add2500(page))).toEqual([])
+  })
+}
+
+test('choosing another goal places him there at once', async ({ page }) => {
+  await show(page, { goals: [goal('g1', 'Laptop'), goal('g2', 'Phone')], moves: [put(250000), put(500000, 'g2')] })
+  await page.getByRole('radio', { name: 'Phone' }).check()
+  expect(near(await feet(page), HALF)).toBe(true)
+})
+
+test('after money is moved back he stands further back, and the stop stays gold', async ({ page }) => {
+  await show(page, { moves: [put(300000, 'g1', { createdAt: 1 }), tx('goal_out', 200000, { goalId: 'g1', createdAt: 2 })] })
+  await expect(map(page)).toContainText('Laptop, 10 percent, 1 of 4 stops reached')
+  await expect(page.locator('[data-stop="1"]')).toHaveAttribute('data-reached', 'true')
+  expect((await feet(page)).x).toBeLessThan(60)
+})
+
+test('choosing another goal during a walk places him on that one', async ({ page }) => {
+  await show(page, { goals: [goal('g1', 'Laptop'), goal('g2', 'Phone')], moves: [put(250000), put(250000, 'g2')] })
+  await map(page).getByRole('button', { name: 'Add money to Laptop' }).click()
+  await page.getByLabel('How much?').fill('7500')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(bubble(page)).toHaveCount(0) // he is walking
+  await page.getByRole('radio', { name: 'Phone' }).check()
+  await expect(bubble(page)).toBeVisible()
+  await page.waitForTimeout(1500)
+  expect(near(await feet(page), QUARTER)).toBe(true)
+})

@@ -1,4 +1,7 @@
+import { animate, useReducedMotion } from 'motion/react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import PetDiggy from '../owl/PetDiggy.jsx'
+import { useOwl } from '../ui/owlData.js'
 import { useWide } from '../ui/useWide.js'
 import Tree from './Tree.jsx'
 import { sign } from './TreeLink.jsx'
@@ -9,7 +12,7 @@ import { sign } from './TreeLink.jsx'
 const TALL = {
   width: 360, height: 440, tree: 84, diggy: 'w-[32%]', half: 16, trees: [[196, 352], [262, 268], [150, 250], [338, 76], [22, 346], [40, 40], [250, 40]],
   hills: [[20, 120, 120, 170], [350, 330, 110, 150], [60, 560, 260, 130], [330, -120, 200, 130]], pond: [345, 214, 46, 30],
-  words: [328, 250, 152, 155, 55],
+  words: [328, 243, 152, 155, 55],
   path: 'M50 398 C180 408 322 394 312 332 S52 304 58 236 S318 220 304 158 S238 114 176 120',
   labels: [[50, 426], [236, 360], [92, 312], [222, 228]],
 }
@@ -27,6 +30,42 @@ for (const drawing of [TALL, WIDE]) {
 const pointAt = ({ line }, share) => line.getPointAtLength(share * line.getTotalLength())
 const percent = ({ width, height }, { x, y }) => ({ x: (x / width) * 100, y: (y / height) * 100 })
 
+const placeOn = (drawing, share) => {
+  const { x, y } = percent(drawing, pointAt(drawing, share))
+  return `translate(${x}%, ${y}%)`
+}
+
+// Walks Diggy along the path when his place on it changes. Another goal or another drawing puts him there at once.
+function useWalk(drawing, id, place) {
+  const him = useRef(null)
+  const was = useRef({})
+  const [walking, setWalking] = useState(false)
+  const still = useReducedMotion() || !useOwl().settings.diggyMoves
+
+  useLayoutEffect(() => {
+    const from = was.current
+    was.current = { drawing, id, place }
+    him.current.style.transform = placeOn(drawing, place) // an unfinished walk may have left him elsewhere
+    if (still || from.id !== id || from.drawing !== drawing || from.place === place) return
+    setWalking(true)
+    const walk = animate(from.place, place, {
+      duration: 1.2, ease: 'easeInOut',
+      onUpdate: (share) => {
+        was.current.place = share
+        him.current.style.transform = placeOn(drawing, share)
+      },
+      onComplete: () => setWalking(false),
+    })
+    him.current.style.transform = placeOn(drawing, from.place)
+    return () => {
+      walk.stop()
+      setWalking(false)
+    }
+  }, [drawing, id, place, still])
+
+  return [him, walking]
+}
+
 // The path from Start to a goal's tree, with Diggy at his place on it. Decorative apart from Diggy: the page says the same in words.
 export default function MapScene({ map, tree, line, room }) {
   const drawing = useWide() ? WIDE : TALL
@@ -34,6 +73,7 @@ export default function MapScene({ map, tree, line, room }) {
   const end = pointAt(drawing, 1)
   const him = percent(drawing, pointAt(drawing, map.place))
   const quarter = Math.floor(map.place * 4)
+  const [diggy, walking] = useWalk(drawing, tree?.id, map.place)
   const onRight = drawing.after?.[quarter] ?? him.x < 50
 
   return (
@@ -74,10 +114,10 @@ export default function MapScene({ map, tree, line, room }) {
       )}
 
       {/* As large as the drawing, so moving it by a share of its own size moves Diggy by that share of the map. */}
-      <div className="pointer-events-none absolute inset-0" style={{ transform: `translate(${him.x}%, ${him.y}%)` }}>
+      <div ref={diggy} className="pointer-events-none absolute inset-0" style={{ transform: placeOn(drawing, map.place) }}>
         <PetDiggy size={140} className={`pointer-events-auto absolute top-0 left-0 -translate-x-1/2 -translate-y-[97%] [&_svg]:h-auto [&_svg]:w-full ${drawing.diggy}`} />
       </div>
-      {line && (
+      {line && !walking && (
         <p
           data-testid="speech" className="absolute z-1 w-max -translate-y-1/2 rounded-2xl bg-white px-3 py-1.5 text-sm leading-tight font-semibold wrap-anywhere text-[#173b2a]"
           style={{
