@@ -18,9 +18,10 @@ export function mapFor(goal, transactions) {
   const reached = stops.filter((stop) => stop.reached).length
 
   const ahead = needs.findIndex((need) => need > now)
-  if (ahead < 0) return { place: 1, stops, reached, toNext: null }
+  const days = target ? null : now
+  if (ahead < 0) return { place: 1, stops, reached, days, toNext: null }
   const left = needs[ahead] - now
-  if (target) return { place: Math.max(0, now / target), stops, reached, toNext: { amount: left } }
+  if (target) return { place: Math.max(0, now / target), stops, reached, days, toNext: { amount: left } }
   const from = DAYS[ahead - 1] ?? 0
-  return { place: (ahead + (now - from) / (DAYS[ahead] - from)) / 4, stops, reached, toNext: { days: left } }
+  return { place: (ahead + (now - from) / (DAYS[ahead] - from)) / 4, stops, reached, days, toNext: { days: left } }
 }

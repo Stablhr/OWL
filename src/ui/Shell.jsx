@@ -5,13 +5,13 @@ import Celebration from '../forest/Celebration.jsx'
 import Fireflies from '../forest/Fireflies.jsx'
 import UpdatePrompt from '../pwa/UpdatePrompt.jsx'
 import { useOwl } from './owlData.js'
-import { MONEY, PLAN } from './Tabs.jsx'
+import { FOREST, MONEY, PLAN } from './Tabs.jsx'
 import { ToastHost } from './Toast.jsx'
 
 const LINKS = [
   { label: 'Home', icon: House, pages: [{ to: '/' }] },
   { label: 'Money', icon: CalendarDays, pages: MONEY },
-  { label: 'Forest', icon: TreeDeciduous, pages: [{ to: '/forest' }] },
+  { label: 'Forest', icon: TreeDeciduous, pages: FOREST },
   { label: 'Plan', icon: Target, pages: PLAN },
   { label: 'Settings', icon: Settings, pages: [{ to: '/settings' }], className: 'max-md:hidden md:mt-auto' },
 ]

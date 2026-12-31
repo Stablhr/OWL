@@ -11,6 +11,7 @@ import PetDiggy from '../owl/PetDiggy.jsx'
 import Button from '../ui/Button.jsx'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import Progress from '../ui/Progress.jsx'
+import Tabs, { FOREST } from '../ui/Tabs.jsx'
 
 // Two beside Diggy, and two more where the screen is wide enough.
 const PLACES = ['left-0', 'right-0', '-left-[24%] hidden md:flex', '-right-[24%] hidden md:flex']
@@ -44,7 +45,8 @@ export default function Forest() {
     <div className="space-y-5">
       <SceneFrame label="Your forest" className="-mx-4 -mt-[max(1rem,env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] md:mx-0 md:mt-0 md:rounded-3xl">
         <div className="relative mx-auto flex max-w-98 flex-col gap-2 px-3 pt-3 pb-14">
-          <h1 className="max-w-[calc(100%-3.5rem)] self-start rounded-2xl bg-[#fff8e4] px-4 py-1.5 font-display text-2xl font-medium text-[#173b2a]">Your forest</h1>
+          <h1 className="sr-only">Forest</h1>
+          <div className="self-start pr-14"><Tabs label="On this page" items={FOREST.map((tab) => ({ ...tab, current: tab.label === 'Forest' }))} /></div>
           <Lanterns lanterns={lanterns} className="self-start" />
           <PetDiggy mood="happy" size={210} className="mt-4 w-[58%] self-center [&_svg]:h-auto [&_svg]:w-full" />
           {trees.slice(0, PLACES.length).map((tree, i) => <TreeLink key={tree.id} tree={tree} money={money} className={`absolute bottom-15 w-[22%] ${PLACES[i]}`} />)}

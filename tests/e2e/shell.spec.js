@@ -11,7 +11,7 @@ test('phone has a bottom bar that reaches every page', async ({ page }) => {
   await expect(menu(page).getByRole('button', { name: 'Add' })).toBeVisible()
   const box = await menu(page).boundingBox()
   expect(box.y + box.height).toBeCloseTo(page.viewportSize().height, 0)
-  for (const [link, name] of [['Money', 'Calendar'], ['Forest', 'Your forest'], ['Plan', 'Goals'], ['Home', 'Good morning, Ana']]) {
+  for (const [link, name] of [['Money', 'Calendar'], ['Forest', 'Forest'], ['Plan', 'Goals'], ['Home', 'Good morning, Ana']]) {
     await menu(page).getByRole('link', { name: link }).click()
     await title(page, name)
   }
@@ -21,7 +21,7 @@ test('phone has a bottom bar that reaches every page', async ({ page }) => {
 
 test('Money has Calendar and List; Plan has Goals, Budget and Bills', async ({ page }) => {
   await open(page, { path: '/calendar' })
-  for (const [path, names] of [['/calendar', ['Calendar', 'List']], ['/goals', ['Goals', 'Budget', 'Bills']]]) {
+  for (const [path, names] of [['/calendar', ['Calendar', 'List']], ['/forest', ['Forest', 'Map']], ['/goals', ['Goals', 'Budget', 'Bills']]]) {
     await page.goto(path)
     await expect(tabs(page).getByRole('link')).toHaveText(names)
     for (const name of names) {
@@ -34,7 +34,7 @@ test('Money has Calendar and List; Plan has Goals, Budget and Bills', async ({ p
 
 test('the menu shows which part of the app is open', async ({ page }) => {
   await open(page)
-  for (const [path, name] of [['/', 'Home'], ['/calendar', 'Money'], ['/transactions?category=food', 'Money'], ['/forest', 'Forest'], ['/goals', 'Plan'], ['/plan?tab=bills', 'Plan']]) {
+  for (const [path, name] of [['/', 'Home'], ['/calendar', 'Money'], ['/transactions?category=food', 'Money'], ['/forest', 'Forest'], ['/forest/map', 'Forest'], ['/goals', 'Plan'], ['/plan?tab=bills', 'Plan']]) {
     await page.goto(path)
     await expect(menu(page).locator('[aria-current=page]'), path).toHaveText([name])
   }

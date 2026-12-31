@@ -19,7 +19,7 @@ test('the level plate on Home opens Forest', async ({ page }) => {
   await open(page, example())
   await page.getByRole('link', { name: /^Level 1, New Sprout/ }).click()
   await expect(page).toHaveURL('/forest')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your forest' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Forest', exact: true })).toBeAttached()
 })
 
 test('shows the level, the points to the next one and what it adds', async ({ page }) => {
@@ -50,7 +50,7 @@ for (const [width, count] of [[360, 2], [1024, 4]]) {
   test(`draws ${count} trees beside Diggy at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await show(page, { goals: ['Laptop', 'Trip', 'Phone', 'Bike', 'Camera'].map((name, i) => goal(`g${i + 1}`, name)) })
-    await expect(region(page, 'Your forest').getByRole('link').filter({ visible: true })).toHaveCount(count)
+    await expect(region(page, 'Your forest').getByRole('link', { name: / tree, / }).filter({ visible: true })).toHaveCount(count)
   })
 }
 
