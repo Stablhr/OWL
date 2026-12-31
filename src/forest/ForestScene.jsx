@@ -23,9 +23,9 @@ function LevelPlate({ level }) {
   )
 }
 
-const SIDES = ['left-[1%]', 'right-[1%]']
+const PLACES = ['left-[1%] w-[26%]', 'right-[1%] w-[26%]', '-left-[22%] w-[22%] max-xl:hidden']
 
-// The top of Home: Diggy in his clearing, between the two goals that matter most.
+// The top of Home: Diggy in his clearing, between the two goals that matter most. A large computer has room for a third.
 export default function ForestScene({ greeting, lines, mood, onPlant }) {
   const { forest } = useOwl()
   const { level, trees, grove } = forest
@@ -35,7 +35,7 @@ export default function ForestScene({ greeting, lines, mood, onPlant }) {
   const [said, setSaid] = useState('')
   const count = tapped.first === lines[0] ? tapped.count : 0
   const line = lines[count % lines.length]
-  const more = trees.length - SIDES.length
+  const more = trees.length - 2
 
   function nextLine() {
     setTapped({ first: lines[0], count: count + 1 })
@@ -63,9 +63,11 @@ export default function ForestScene({ greeting, lines, mood, onPlant }) {
 
         <PetDiggy mood={mood} size={180} onPet={nextLine} className="w-[48%] self-center [&_svg]:h-auto [&_svg]:w-full" />
 
-        {trees.slice(0, SIDES.length).map((tree, i) => <TreeLink key={tree.id} tree={tree} money={money} className={`absolute bottom-15 w-[26%] ${SIDES[i]}`} />)}
+        {trees.slice(0, PLACES.length).map((tree, i) => <TreeLink key={tree.id} tree={tree} money={money} className={`absolute bottom-15 ${PLACES[i]}`} />)}
         {more > 0 && (
-          <Link to="/forest" className="absolute right-0.5 bottom-4 flex min-h-11 items-center whitespace-nowrap"><span className={sign}>and {more} more</span></Link>
+          <Link to="/forest" className={`absolute right-0.5 bottom-4 flex min-h-11 items-center whitespace-nowrap ${more === 1 ? 'xl:hidden' : ''}`}>
+            <span className={sign}>and <span className="xl:hidden">{more}</span><span className="max-xl:hidden">{more - 1}</span> more</span>
+          </Link>
         )}
         {trees.length === 0 && (
           <button type="button" onClick={onPlant} className="absolute bottom-15 left-[1%] flex w-[26%] flex-col items-center gap-1 rounded-lg">

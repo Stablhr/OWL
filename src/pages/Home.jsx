@@ -19,7 +19,8 @@ import { safeToSpend, unpaidBills } from '../money/safeToSpend.js'
 import { unansweredPaydays } from '../money/schedule.js'
 import { moodFor } from '../owl/mood.js'
 import Button from '../ui/Button.jsx'
-import { formatDay, labelOf } from '../ui/format.js'
+import { formatDay, formatMonth, labelOf } from '../ui/format.js'
+import MonthGrid from '../ui/MonthGrid.jsx'
 import { useMoney, useOwl } from '../ui/owlData.js'
 import PaydayPrompt from '../ui/PaydayPrompt.jsx'
 import Progress from '../ui/Progress.jsx'
@@ -27,6 +28,7 @@ import SafeToSpend from '../ui/SafeToSpend.jsx'
 import { usePartOfDay } from '../ui/sky.js'
 import TransactionRow, { newestFirst } from '../ui/TransactionRow.jsx'
 import { useToday } from '../ui/useToday.js'
+import { useWide } from '../ui/useWide.js'
 
 const Line = ({ to, label, value, children }) => (
   <Link to={to} className="block min-h-14 px-4 py-3 active:bg-soft">
@@ -45,6 +47,8 @@ export default function Home() {
   const part = usePartOfDay()
   const navigate = useNavigate()
   const [sheet, setSheet] = useState(null)
+  const [day, setDay] = useState(null)
+  const wide = useWide()
   const [received, setReceived] = useState(null)
   const { transactions, goals, bills, budgets, paydays, settings } = data
 
@@ -80,75 +84,95 @@ export default function Home() {
     budget: () => setSheet({ budget: true }),
   })[kind]()
   const close = () => setSheet(null)
+  const month = today.slice(0, 7)
+  const asksPayday = payday && settings.paydaySnoozedOn !== today
+  const asks = asksPayday || received !== null || data.forest.quests.length > 0
 
   return (
-    <div className="space-y-4">
-      <ForestScene
-        greeting={`Good ${part}${settings.nickname && `, ${settings.nickname}`}`}
-        lines={linesFor(data, { ...data.forest, money })} mood={mood} onPlant={() => setSheet({ plant: true })}
-      />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div>
+        <ForestScene
+          greeting={`Good ${part}${settings.nickname && `, ${settings.nickname}`}`}
+          lines={linesFor(data, { ...data.forest, money })} mood={mood} onPlant={() => setSheet({ plant: true })}
+        />
+      </div>
+      <div className="relative -mt-8 space-y-4 lg:mt-0 lg:flex lg:flex-col">
+        <SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} />
+        {result?.cash < 0 && (
+          <section className="space-y-2 rounded-2xl bg-card p-4">
+            <p>Your recorded balance is below zero, so something may be missing.</p>
+            <Button look="secondary" onClick={() => setSheet({ balance: true })}>Correct my balance</Button>
+          </section>
+        )}
+      </div>
 
-      <div className="relative -mt-8"><SafeToSpend result={result} onEnterBalance={() => setSheet({ balance: true })} /></div>
-
-      {result?.cash < 0 && (
-        <section className="space-y-2 rounded-2xl bg-card p-4">
-          <p>Your recorded balance is below zero, so something may be missing.</p>
-          <Button look="secondary" onClick={() => setSheet({ balance: true })}>Correct my balance</Button>
-        </section>
-      )}
-
-      {payday && settings.paydaySnoozedOn !== today && (
-        <PaydayPrompt key={payday} payday={payday} today={today} onReceived={setReceived} />
-      )}
-      {received !== null && (
-        <section className="space-y-2 rounded-2xl bg-card p-4">
-          <p><b>{money(received)} recorded.</b> Want to set some aside for a goal before you spend it?</p>
-          <div className="flex gap-2">
-            <Link to="/goals" className="inline-flex min-h-11 items-center rounded-xl bg-action px-4 font-semibold text-on-action">Choose a goal</Link>
-            <Button look="quiet" onClick={() => setReceived(null)}>Not now</Button>
+      {wide && (
+        <section aria-label="This month" className={`rounded-2xl bg-card p-4 ${asks ? '' : 'col-span-full'}`}>
+          <div className="mb-2 flex flex-wrap items-baseline gap-x-4">
+            <h2 className="flex-1 font-display text-xl font-medium">{formatMonth(month)}</h2>
+            <p className="flex items-center gap-1.5 text-sm font-semibold"><span aria-hidden className="size-2.5 rounded-full bg-ink" />spent</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold"><span aria-hidden className="size-2.5 rounded-full bg-(--saved)" />saved</p>
           </div>
+          <MonthGrid month={month} at={day?.startsWith(month) ? day : today} onMove={setDay} onOpen={(day) => navigate(`/calendar?day=${day}`)} />
         </section>
       )}
+      {asks && (
+        <div className="space-y-4">
+          {asksPayday && (
+            <PaydayPrompt key={payday} payday={payday} today={today} onReceived={setReceived} />
+          )}
+          {received !== null && (
+            <section className="space-y-2 rounded-2xl bg-card p-4">
+              <p><b>{money(received)} recorded.</b> Want to set some aside for a goal before you spend it?</p>
+              <div className="flex gap-2">
+                <Link to="/goals" className="inline-flex min-h-11 items-center rounded-xl bg-action px-4 font-semibold text-on-action">Choose a goal</Link>
+                <Button look="quiet" onClick={() => setReceived(null)}>Not now</Button>
+              </div>
+            </section>
+          )}
 
-      <QuestCard quests={data.forest.quests} points={data.forest.points.today} today={today} onStart={start} />
-
-      <section aria-label="Overview" className="divide-y divide-soft overflow-hidden rounded-2xl bg-card">
-        <Line to="/transactions" label={`In ${periodName}`} value={money(totals.income)} />
-        <Line to="/transactions" label={`Out ${periodName}`} value={money(totals.spent)}>
-          {totals.fromGoals > 0 && <span className="text-sm text-quiet">includes {money(totals.fromGoals)} from goals</span>}
-        </Line>
-        {nextBill && (
-          <Line to="/plan?tab=bills" label={nextBill.name} value={money(nextBill.amount)}>
-            <span className="text-sm text-quiet">{nextBill.dueDate < today ? 'was due' : 'due'} {formatDay(nextBill.dueDate)}</span>
-          </Line>
-        )}
-        {goal && (
-          <Line to="/goals" label={goal.name} value={goal.target ? `${money(saved)} of ${money(goal.target)}` : money(saved)}>
-            {goal.target && <span className="mt-2 block"><Progress percent={(saved / goal.target) * 100} /></span>}
-          </Line>
-        )}
-        {budget && (
-          <Line to="/plan" label={budget.id === 'overall' ? 'Budget' : `${labelOf(budget.id)} budget`} value={`${budget.percent}% used`}>
-            <span className="mt-2 block"><Progress percent={budget.percent} tone={budget.level === 'over' ? 'alert' : budget.level === 'near' ? 'gold' : 'leaf'} /></span>
-            <span className="mt-1 block text-sm text-quiet">
-              {budget.left >= 0 ? `${money(budget.left)} left` : `${money(-budget.left)} over`}
-              {budget.id !== 'overall' && ` for ${labelOf(budget.id)}`} {periodName}
-            </span>
-          </Line>
-        )}
-      </section>
-
-      {backupDue({ settings, today }) && (
-        <section className="space-y-2 rounded-2xl bg-card p-4">
-          <h2 className="font-bold">Back up your records</h2>
-          <p>They are saved only on this device. A backup file lets you get them back if it is lost.</p>
-          <div className="flex gap-2">
-            <Link to="/settings#backup" className="inline-flex min-h-11 items-center rounded-xl bg-action px-4 font-semibold text-on-action">Back up now</Link>
-            <Button look="quiet" onClick={() => saveSettings({ backupSnoozedUntil: addDays(today, 7) })}>Later</Button>
-          </div>
-        </section>
+          <QuestCard quests={data.forest.quests} points={data.forest.points.today} today={today} onStart={start} />
+        </div>
       )}
 
+      <div className={`space-y-4 ${recent.length ? '' : 'col-span-full'}`}>
+        <section aria-label="Overview" className="divide-y divide-soft overflow-hidden rounded-2xl bg-card">
+          <Line to="/transactions" label={`In ${periodName}`} value={money(totals.income)} />
+          <Line to="/transactions" label={`Out ${periodName}`} value={money(totals.spent)}>
+            {totals.fromGoals > 0 && <span className="text-sm text-quiet">includes {money(totals.fromGoals)} from goals</span>}
+          </Line>
+          {nextBill && (
+            <Line to="/plan?tab=bills" label={nextBill.name} value={money(nextBill.amount)}>
+              <span className="text-sm text-quiet">{nextBill.dueDate < today ? 'was due' : 'due'} {formatDay(nextBill.dueDate)}</span>
+            </Line>
+          )}
+          {goal && (
+            <Line to="/goals" label={goal.name} value={goal.target ? `${money(saved)} of ${money(goal.target)}` : money(saved)}>
+              {goal.target && <span className="mt-2 block"><Progress percent={(saved / goal.target) * 100} /></span>}
+            </Line>
+          )}
+          {budget && (
+            <Line to="/plan" label={budget.id === 'overall' ? 'Budget' : `${labelOf(budget.id)} budget`} value={`${budget.percent}% used`}>
+              <span className="mt-2 block"><Progress percent={budget.percent} tone={budget.level === 'over' ? 'alert' : budget.level === 'near' ? 'gold' : 'leaf'} /></span>
+              <span className="mt-1 block text-sm text-quiet">
+                {budget.left >= 0 ? `${money(budget.left)} left` : `${money(-budget.left)} over`}
+                {budget.id !== 'overall' && ` for ${labelOf(budget.id)}`} {periodName}
+              </span>
+            </Line>
+          )}
+        </section>
+
+        {backupDue({ settings, today }) && (
+          <section className="space-y-2 rounded-2xl bg-card p-4">
+            <h2 className="font-bold">Back up your records</h2>
+            <p>They are saved only on this device. A backup file lets you get them back if it is lost.</p>
+            <div className="flex gap-2">
+              <Link to="/settings#backup" className="inline-flex min-h-11 items-center rounded-xl bg-action px-4 font-semibold text-on-action">Back up now</Link>
+              <Button look="quiet" onClick={() => saveSettings({ backupSnoozedUntil: addDays(today, 7) })}>Later</Button>
+            </div>
+          </section>
+        )}
+      </div>
       {recent.length > 0 && (
         <section aria-labelledby="recent">
           <h2 id="recent" className="mb-2 font-display text-xl font-medium">Recent</h2>

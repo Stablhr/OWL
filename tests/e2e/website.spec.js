@@ -106,3 +106,103 @@ test('the chosen day stands beside the month on a computer, and below it on less
   await size(page, 1023)
   expect((await box(day)).y).toBeGreaterThan((await box(month)).y + (await box(month)).height - 1)
 })
+
+const forest = (page) => page.getByRole('region', { name: 'Your forest' })
+const safe = (page) => page.getByRole('region', { name: 'Safe to spend' })
+const thisMonth = (page) => page.getByRole('region', { name: 'This month' })
+const quests = (page) => page.getByRole('region', { name: /quests/i })
+const overview = (page) => page.getByRole('region', { name: 'Overview' })
+const recent = (page) => page.getByRole('region', { name: 'Recent' })
+const loaded = (page) => expect(overview(page)).toBeVisible()
+
+for (const width of [1024, 1440]) {
+  test(`Home has three rows of two at ${width} px`, async ({ page }) => {
+    await size(page, width)
+    await open(page, example())
+    await loaded(page)
+    for (const [left, right] of [[forest, safe], [thisMonth, quests], [overview, recent]]) {
+      const [a, b] = [await box(left(page)), await box(right(page))]
+      expect(b.y).toBeCloseTo(a.y, 0)
+      expect(b.x).toBeGreaterThan(a.x + a.width)
+    }
+    expect((await box(safe(page))).height).toBeCloseTo((await box(forest(page))).height, 0)
+  })
+}
+
+test('the calendar on Home shows this month and opens a day', async ({ page }) => {
+  await size(page, 1440)
+  await open(page, { ...example(), transactions: [...example().transactions, tx('expense', 25000, { checkId: 'c1', category: 'food', date: '2027-01-04' })] })
+  await expect(thisMonth(page).getByRole('heading', { name: 'January 2027' })).toBeVisible()
+  await expect(thisMonth(page).getByRole('button', { pressed: true })).toHaveCount(0)
+  await thisMonth(page).getByRole('button', { name: 'January 4, spent ₱250' }).click()
+  await expect(page).toHaveURL(/\/calendar\?day=2027-01-04$/)
+  await expect(page.getByRole('region', { name: 'Chosen day' }).getByRole('heading', { name: /January 4$/ })).toBeVisible()
+})
+
+test('arrow keys move through the calendar on Home, and Enter opens the day', async ({ page }) => {
+  await size(page, 1440)
+  await open(page, example())
+  await thisMonth(page).locator('[tabindex="0"]').focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(thisMonth(page).locator('[data-day="2027-01-05"]')).toBeFocused()
+  await expect(page).toHaveURL(/\/$/)
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/calendar\?day=2027-01-05$/)
+})
+
+test('below a computer’s width Home has no calendar, and keeps its order', async ({ page }) => {
+  await size(page, 1023)
+  await open(page, example())
+  await loaded(page)
+  await expect(page.getByRole('grid')).toHaveCount(0)
+  const tops = await Promise.all([forest, safe, quests, overview, recent].map(async (part) => (await box(part(page))).y))
+  expect(tops).toEqual(tops.toSorted((a, b) => a - b))
+  expect((await box(safe(page))).y).toBeLessThan((await box(forest(page))).y + (await box(forest(page))).height)
+})
+
+for (const [width, count, trees, sign] of [[360, 5, 2, 'and 3 more'], [1024, 5, 2, 'and 3 more'], [1280, 5, 3, 'and 2 more'], [1024, 3, 2, 'and 1 more'], [1280, 3, 3, null]]) {
+  test(`Home draws ${trees} of ${count} trees at ${width} px`, async ({ page }) => {
+    await size(page, width)
+    await open(page, { ...example(), goals: goals('Laptop', 'Trip', 'Phone', 'Bike', 'Camera').slice(0, count) })
+    const drawn = forest(page).getByRole('link', { name: / tree, / }).filter({ visible: true })
+    await expect(drawn).toHaveCount(trees)
+    const ground = await box(forest(page))
+    for (const tree of await drawn.all()) {
+      const at = await box(tree)
+      expect(at.x).toBeGreaterThanOrEqual(ground.x)
+      expect(at.x + at.width).toBeLessThanOrEqual(ground.x + ground.width)
+    }
+    const more = forest(page).getByRole('link', { name: / more$/ })
+    if (sign) await expect(more).toHaveAccessibleName(sign)
+    else await expect(more).toHaveCount(0)
+  })
+}
+
+test('a large amount fits its card at 1024 px', async ({ page }) => {
+  await size(page, 1024)
+  await open(page, { ...example(), transactions: [{ ...example().transactions[0], amount: 9999999900 }] })
+  const amount = page.getByTestId('safe-to-spend')
+  await expect(amount).toBeVisible()
+  expect(await amount.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+})
+
+test('with nothing recorded, the last row has no empty side', async ({ page }) => {
+  await size(page, 1440)
+  await open(page)
+  await loaded(page)
+  await expect(recent(page)).toHaveCount(0)
+  const [low, top] = [await box(overview(page)), await box(forest(page))]
+  const right = await box(safe(page))
+  expect(low.x + low.width).toBeCloseTo(right.x + right.width, 0)
+  expect(low.x).toBeCloseTo(top.x, 0)
+})
+
+test('the payday form keeps its amount when the window changes size', async ({ page }) => {
+  await size(page, 1440)
+  await open(page, { ...example(), settings: { paySchedules: [{ kind: 'monthly', anchor: '2027-01-05', days: [5], until: null }] } })
+  await page.getByLabel('Amount received').fill('4321')
+  for (const width of [900, 1440]) {
+    await size(page, width)
+    await expect(page.getByLabel('Amount received')).toHaveValue(/4,?321/)
+  }
+})
