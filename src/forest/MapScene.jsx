@@ -1,10 +1,12 @@
-import { animate, useReducedMotion } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import PetDiggy from '../owl/PetDiggy.jsx'
 import { useOwl } from '../ui/owlData.js'
 import { useWide } from '../ui/useWide.js'
 import Tree from './Tree.jsx'
 import { sign } from './TreeLink.jsx'
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const WALK = 1200 // milliseconds
 
 // `labels` are the middles of the plates for Start and stops 1 to 3. `words` is the height of Diggy's bubble in each quarter
 // of the way, then at the tree, and `after` whether it follows him there on the right. They keep the stops' numbers in view.
@@ -40,25 +42,29 @@ function useWalk(drawing, id, place) {
   const him = useRef(null)
   const was = useRef({})
   const [walking, setWalking] = useState(false)
-  const still = useReducedMotion() || !useOwl().settings.diggyMoves
+  const still = !useOwl().settings.diggyMoves
 
   useLayoutEffect(() => {
     const from = was.current
     was.current = { drawing, id, place }
     him.current.style.transform = placeOn(drawing, place) // an unfinished walk may have left him elsewhere
-    if (still || from.id !== id || from.drawing !== drawing || from.place === place) return
+    if (still || calm.matches || from.id !== id || from.drawing !== drawing || from.place === place) return
     setWalking(true)
-    const walk = animate(from.place, place, {
-      duration: 1.2, ease: 'easeInOut',
-      onUpdate: (share) => {
-        was.current.place = share
-        him.current.style.transform = placeOn(drawing, share)
-      },
-      onComplete: () => setWalking(false),
-    })
+    // Written out here because Motion's own `animate` would add 30 KB to the app.
+    let frame
+    let start
+    const step = (now) => {
+      start ??= now
+      const done = Math.min((now - start) / WALK, 1)
+      was.current.place = from.place + (place - from.place) * (done * done * (3 - 2 * done))
+      him.current.style.transform = placeOn(drawing, was.current.place)
+      if (done < 1) frame = requestAnimationFrame(step)
+      else setWalking(false)
+    }
     him.current.style.transform = placeOn(drawing, from.place)
+    frame = requestAnimationFrame(step)
     return () => {
-      walk.stop()
+      cancelAnimationFrame(frame)
       setWalking(false)
     }
   }, [drawing, id, place, still])
