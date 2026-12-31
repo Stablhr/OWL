@@ -28,7 +28,7 @@ const Name = ({ children }) => <b className="mt-1 w-full break-words">{children}
 
 function Count({ number, one, many }) {
   return (
-    <li className="flex-1 rounded-2xl bg-card px-2 py-2.5 text-center text-sm">
+    <li className="min-w-0 flex-1 wrap-anywhere rounded-2xl bg-card px-2 py-2.5 text-center text-sm">
       <b className="tabular block font-display text-2xl font-medium">{number}</b>
       {number === 1 ? one : many}
     </li>
@@ -96,7 +96,7 @@ export default function Forest() {
         )}
 
         <section className="rounded-2xl bg-card p-4">
-          <table className="w-full">
+          <table className="w-full wrap-anywhere">
             <caption className="mb-1 text-left font-display text-xl font-medium">How to earn points</caption>
             <tbody className="divide-y divide-soft">
               {EARNING.map(({ id, label, points }) => (

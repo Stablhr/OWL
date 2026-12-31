@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { example, open, tx } from './helpers.js'
 
 const size = (page, width, height = 900) => page.setViewportSize({ width, height })
-const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 const box = (locator) => locator.boundingBox()
 const goals = (...names) => names.map((name, i) => ({ ...example().goals[0], id: `g${i + 1}`, name, createdAt: i + 1 }))
 const stamp = { createdAt: 1, updatedAt: 1 }
@@ -219,4 +219,19 @@ test('the forest stays in view beside its lists on a computer', async ({ page })
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50)
   expect((await box(forest(page))).y).toBeCloseTo(scene.y, 0)
+})
+
+test('the calendar on Home keeps its width while the day loads', async ({ page }) => {
+  await size(page, 1440)
+  await page.addInitScript(() => {
+    window.widths = new Set()
+    const look = () => {
+      const month = document.querySelector('[aria-label="This month"]')
+      if (month) window.widths.add(Math.round(month.getBoundingClientRect().width))
+    }
+    new MutationObserver(look).observe(document, { childList: true, subtree: true, attributes: true })
+  })
+  await open(page, example())
+  await expect(quests(page)).toBeVisible()
+  expect(await page.evaluate(() => [...window.widths])).toHaveLength(1)
 })

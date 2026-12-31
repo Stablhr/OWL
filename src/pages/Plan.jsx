@@ -37,7 +37,7 @@ function Budget({ usage, range, onEdit }) {
   return (
     <article aria-label={name} className="space-y-2 rounded-2xl bg-card p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{name}</h2>
+        <h2 className="min-w-0 text-lg font-bold wrap-anywhere">{name}</h2>
         <Button look="quiet" className="-mr-3" onClick={onEdit}>Edit</Button>
       </div>
       <div className="tabular flex items-baseline justify-between gap-3">

@@ -102,7 +102,7 @@ for (const [width, size] of [[320, 100], [390, 200]]) {
     await show(page, tx('expense', 9999900, { checkId: 'c1', category: 'food', date: '2027-01-04' }), tx('goal_in', 9999900, { goalId: 'g1', date: '2027-01-02' }))
     await expect(days(page)).toBeVisible()
     await page.addStyleTag({ content: `html { font-size: ${size}% }` })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     const clipped = await days(page).getByRole('button').evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent))
     expect(clipped).toEqual([])
     const broken = await days(page).locator('button > .tabular').evaluateAll((all) => all.filter((el) => el.getClientRects().length > 1 || el.offsetHeight > 20).map((el) => el.textContent))

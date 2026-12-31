@@ -10,7 +10,7 @@ const bubble = (page) => page.getByTestId('speech')
 const diggy = (page) => page.getByRole('button', { name: 'Say hi to Diggy' })
 const chips = (page) => map(page).getByRole('radio')
 const savedOn = (count, goalId) => Array.from({ length: count }, (_, i) => put(10000, goalId, { createdAt: new Date(2026, 11, i + 1, 12).getTime() }))
-const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 test('the Forest tab holds the forest and the map', async ({ page }) => {
   await show(page, { path: '/forest' })

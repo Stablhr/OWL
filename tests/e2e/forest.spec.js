@@ -115,7 +115,7 @@ for (const width of [320, 360, 412, 768, 1024, 1280, 1440]) {
     }
     expect(await overlap(diggy(page), bubble)).toBe(false)
     expect(await overlap(page.getByRole('link', { name: 'Settings' }), forest(page).getByRole('heading'))).toBe(false)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   })
 }
 

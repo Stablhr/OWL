@@ -86,7 +86,8 @@ export default function Home() {
   const close = () => setSheet(null)
   const month = today.slice(0, 7)
   const asksPayday = payday && settings.paydaySnoozedOn !== today
-  const asks = asksPayday || received !== null || data.forest.quests.length > 0
+  const choosing = !data.days.find(({ id }) => id === today)?.quests // today's quests are about to appear
+  const asks = asksPayday || received !== null || choosing || data.forest.quests.length > 0
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
