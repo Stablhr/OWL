@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 export const MONEY = [{ to: '/calendar', label: 'Calendar' }, { to: '/transactions', label: 'List' }]
+export const FOREST = [{ to: '/forest', label: 'Forest' }, { to: '/forest/map', label: 'Map' }]
 export const PLAN = [{ to: '/goals', label: 'Goals' }, { to: '/plan', label: 'Budget' }, { to: '/plan?tab=bills', label: 'Bills' }]
 
 export default function Tabs({ label, items }) {

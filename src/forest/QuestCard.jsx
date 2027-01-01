@@ -31,10 +31,10 @@ export default function QuestCard({ quests, points, today, onStart }) {
               className={`flex min-h-11 w-full items-center gap-3 rounded-lg text-left ${quest.done ? 'cursor-default text-quiet' : 'font-semibold active:bg-soft'}`}
             >
               {quest.done ? <CircleCheck aria-hidden className="shrink-0 text-(--saved)" /> : <Circle aria-hidden className="shrink-0 text-line" />}
-              <span>{quest.done && <span className="sr-only">Done: </span>}{quest.label}</span>
+              <span className="min-w-0 wrap-anywhere">{quest.done && <span className="sr-only">Done: </span>}{quest.label}</span>
             </button>
             {quest.kind === 'record' && !quest.done && (
-              <Button look="secondary" className="mb-1 ml-9" onClick={(e) => {
+              <Button look="secondary" className="mb-1 ml-9 max-w-[calc(100%-2.25rem)] wrap-anywhere" onClick={(e) => {
                 e.currentTarget.previousElementSibling.focus() // this button is about to go
                 saySpentNothing(today)
               }}>I spent nothing today</Button>

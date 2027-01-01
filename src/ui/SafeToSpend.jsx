@@ -31,7 +31,7 @@ const linkLook = 'inline-flex min-h-11 items-center rounded-xl border border-[#c
 
 export default function SafeToSpend({ result, onEnterBalance }) {
   const money = useMoney()
-  const panel = 'rounded-3xl bg-(--safe) p-5 text-[#f7f0d9] [&_:focus-visible]:outline-[#b7c94a]'
+  const panel = 'rounded-3xl lg:flex lg:flex-1 lg:flex-col lg:justify-center bg-(--safe) p-5 text-[#f7f0d9] [&_:focus-visible]:outline-[#b7c94a]'
 
   if (!result) {
     return (
@@ -52,7 +52,7 @@ export default function SafeToSpend({ result, onEnterBalance }) {
   return (
     <section aria-label="Safe to spend" className={panel}>
       {short ? (
-        <h2 className="font-display text-3xl font-medium">{money(-amount)} short {period}</h2>
+        <h2 className="font-display text-3xl font-medium wrap-anywhere">{money(-amount)} short {period}</h2>
       ) : (
         <>
           <h2 className="font-semibold">Safe to spend {period}</h2>
@@ -71,7 +71,7 @@ export default function SafeToSpend({ result, onEnterBalance }) {
       )}
       <details>
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4">How is this calculated?</summary>
-        <table aria-label="How this is calculated" className="w-full">
+        <table aria-label="How this is calculated" className="w-full wrap-anywhere">
           <tbody>
             <Row label="Money you have">{money(cash)}</Row>
             {setAside > 0 && <Row label="Set aside for goals">-{money(setAside)}</Row>}

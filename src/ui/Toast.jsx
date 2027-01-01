@@ -68,7 +68,7 @@ export function ToastHost() {
   }
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 md:bottom-8">
+    <div role="status" className="pointer-events-none fixed inset-x-0 toasts z-20 flex justify-center px-4">
       {toast && (
         <div key={toast.key} className="pointer-events-auto flex max-w-md items-center gap-3 rounded-xl bg-[#173b2a] py-2 pr-2 pl-3 text-[#f7f0d9] shadow-lg ring-1 ring-[#6f8f7c]">
           <span className="relative shrink-0">

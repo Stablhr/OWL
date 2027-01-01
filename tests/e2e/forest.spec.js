@@ -101,13 +101,13 @@ test('safe to spend leaves 72 px above the bottom bar on a 360 by 640 screen', a
 
 const highLevel = Array.from({ length: 40 }, (_, i) => ({ id: `2026-11-${i + 10}`, points: 50, quests: null, nothingSpent: false }))
 
-for (const width of [320, 360, 412, 768, 1280]) {
+for (const width of [320, 360, 412, 768, 1024, 1280, 1440]) {
   test(`nothing overlaps Diggy or his words at ${width} px, even with long names`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await open(page, { ...example(), goals: goals('Emergency money for the whole family 27', 'Emergency money for all of our pets 2027', 'Trip', 'Bike'), days: highLevel, settings: { nickname: 'Maria Christina Angelica' } })
     await expect(diggy(page)).toBeVisible()
-    const others = [...(await forest(page).getByRole('link').all()), forest(page).getByRole('heading')]
-    expect(others).toHaveLength(5)
+    const others = [...(await forest(page).getByRole('link').filter({ visible: true }).all()), forest(page).getByRole('heading')]
+    expect(others).toHaveLength(width < 1280 ? 5 : 6)
     const bubble = forest(page).getByTestId('speech')
     for (const other of others) {
       expect.soft(await overlap(diggy(page), other)).toBe(false)
@@ -115,7 +115,7 @@ for (const width of [320, 360, 412, 768, 1280]) {
     }
     expect(await overlap(diggy(page), bubble)).toBe(false)
     expect(await overlap(page.getByRole('link', { name: 'Settings' }), forest(page).getByRole('heading'))).toBe(false)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   })
 }
 

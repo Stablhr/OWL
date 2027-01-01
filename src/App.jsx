@@ -9,6 +9,7 @@ import Calendar from './pages/Calendar.jsx'
 import Forest from './pages/Forest.jsx'
 import Goals from './pages/Goals.jsx'
 import Home from './pages/Home.jsx'
+import ForestMap from './pages/Map.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import Plan from './pages/Plan.jsx'
 import Settings from './pages/Settings.jsx'
@@ -67,6 +68,7 @@ function Pages() {
             <Route index element={<Home />} />
             <Route path="calendar" element={<Calendar />} />
             <Route path="forest" element={<Forest />} />
+            <Route path="forest/map" element={<ForestMap />} />
             <Route path="transactions" element={<Transactions />} />
             <Route path="goals" element={<Goals />} />
             <Route path="plan" element={<Plan />} />
